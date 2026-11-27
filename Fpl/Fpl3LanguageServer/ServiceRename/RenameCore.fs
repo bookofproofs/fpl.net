@@ -107,7 +107,9 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
             | _,_ -> None
         | _ -> None
 
-    if keyWordSet.Contains newName then
+    if declaration.FplId = newName then
+        Result.Ok()
+    elif keyWordSet.Contains newName then
         Result.Error $"`{prefix}{reasonKeyword newName}"
     else
         match declaration.Name with

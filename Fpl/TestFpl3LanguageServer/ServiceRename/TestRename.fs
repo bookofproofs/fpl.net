@@ -170,6 +170,7 @@ type TestRename() =
     [<DataRow("01d", "axiom A1", 0, "T1", 1, false, "already exists for theorem")>]
     [<DataRow("01e", "axiom A1", 0, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("01f", "axiom A1", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("01g", "axiom A1", 0, "A1", 1, true, "")>] // same 
     [<DataRow("01_1",  "byax A1", 5, "Ren", 1, true, "")>]
     [<DataRow("01_1a", "byax A1", 5, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("01_1b", "byax A1", 5, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -177,6 +178,7 @@ type TestRename() =
     [<DataRow("01_1d", "byax A1", 5, "T1", 1, false, "already exists for theorem")>]
     [<DataRow("01_1e", "byax A1", 5, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("01_1f", "byax A1", 5, "xor", 1, false, "is a keyword")>]
+    [<DataRow("01_1g", "byax A1", 0, "A1", 1, true, "")>] // same 
     [<DataRow("02",  "theorem T1", 0, "Ren", 1, true, "")>]
     [<DataRow("02a", "theorem T1", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("02b", "theorem T1", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -184,6 +186,7 @@ type TestRename() =
     [<DataRow("02d", "theorem T1", 0, "A1", 1, false, "already exists for axiom")>]
     [<DataRow("02e", "theorem T1", 0, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("02f", "theorem T1", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("02g",  "theorem T1", 0, "T1", 1, true, "")>] // same 
     [<DataRow("02_1",  "1. T1 |-", 3, "Ren", 2, true, "")>]
     [<DataRow("02_1a", "1. T1 |-", 3, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("02_1b", "1. T1 |-", 3, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -191,6 +194,7 @@ type TestRename() =
     [<DataRow("02_1d", "1. T1 |-", 3, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("02_1e", "1. T1 |-", 3, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("02_1f", "1. T1 |-", 3, "xor", 2, false, "is a keyword")>]
+    [<DataRow("02_1g",  "1. T1 |-", 3, "T1", 2, true, "")>] // same 
     [<DataRow("03",  "cor T1$2", 0, "Ren$1", 1, true, "")>]
     [<DataRow("03a", "cor T1$2", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("03b", "cor T1$2", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
@@ -198,6 +202,7 @@ type TestRename() =
     [<DataRow("03d", "cor T1$2", 0, "A1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("03e", "cor T1$2", 0, "Ren", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("03f", "cor T1$2", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("03g",  "cor T1$2", 0, "T1$2", 1, true, "")>] // same
     [<DataRow("03_1",  "bycor T1$2", 6, "Ren$1", 2, true, "")>]
     [<DataRow("03_1a", "bycor T1$2", 6, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("03_1b", "bycor T1$2", 6, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
@@ -205,6 +210,7 @@ type TestRename() =
     [<DataRow("03_1d", "bycor T1$2", 6, "A1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("03_1e", "bycor T1$2", 6, "Ren", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("03_1f", "bycor T1$2", 6, "xor", 2, false, "is a keyword")>]
+    [<DataRow("03_1g",  "bycor T1$2", 6, "T1$2", 2, true, "")>] // same
     [<DataRow("04",  "lem Le", 0, "Ren", 1, true, "")>]
     [<DataRow("04a", "lem Le", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("04b", "lem Le", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -212,6 +218,7 @@ type TestRename() =
     [<DataRow("04d", "lem Le", 0, "A1", 1, false, "already exists for axiom")>]
     [<DataRow("04e", "lem Le", 0, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("04f", "lem Le", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("04g",  "lem Le", 0, "Le", 1, true, "")>] // same
     [<DataRow("04_1",  "Le, Pr |-", 0, "Ren", 2, true, "")>]
     [<DataRow("04_1a", "Le, Pr |-", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("04_1b", "Le, Pr |-", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -219,6 +226,7 @@ type TestRename() =
     [<DataRow("04_1d", "Le, Pr |-", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("04_1e", "Le, Pr |-", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("04_1f", "Le, Pr |-", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("04_1g",  "Le, Pr |-", 0, "Le", 2, true, "")>] // same
     [<DataRow("05",  "prop Pr", 0, "Ren", 1, true, "")>]
     [<DataRow("05a", "prop Pr", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("05b", "prop Pr", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -226,6 +234,7 @@ type TestRename() =
     [<DataRow("05d", "prop Pr", 0, "A1", 1, false, "already exists for axiom")>]
     [<DataRow("05e", "prop Pr", 0, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("05f", "prop Pr", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("05g",  "prop Pr", 0, "Pr", 1, true, "")>] // same
     [<DataRow("05_1",  "Le, Pr |-", 4, "Ren", 2, true, "")>]
     [<DataRow("05_1a", "Le, Pr |-", 4, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("05_1b", "Le, Pr |-", 4, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -233,6 +242,7 @@ type TestRename() =
     [<DataRow("05_1d", "Le, Pr |-", 4, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("05_1e", "Le, Pr |-", 4, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("05_1f", "Le, Pr |-", 4, "xor", 2, false, "is a keyword")>]
+    [<DataRow("05_1",  "Le, Pr |-", 4, "Pr", 2, true, "")>] // same
     [<DataRow("06",  "conj Co", 0, "Ren", 1, true, "")>]
     [<DataRow("06a", "conj Co", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("06b", "conj Co", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -240,6 +250,7 @@ type TestRename() =
     [<DataRow("06d", "conj Co", 0, "A1", 1, false, "already exists for axiom")>]
     [<DataRow("06e", "conj Co", 0, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("06f", "conj Co", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("06g",  "conj Co", 0, "Co", 1, true, "")>] // true
     [<DataRow("06_1",  "byconj Co", 7, "Ren", 2, true, "")>]
     [<DataRow("06_1a", "byconj Co", 7, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("06_1b", "byconj Co", 7, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -247,6 +258,7 @@ type TestRename() =
     [<DataRow("06_1d", "byconj Co", 7, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("06_1e", "byconj Co", 7, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("06_1f", "byconj Co", 7, "xor", 2, false, "is a keyword")>]
+    [<DataRow("06_1g",  "byconj Co", 7, "Co", 2, true, "")>] // same
     [<DataRow("07",  "inf ModusPonens", 0, "Ren", 1, true, "")>]
     [<DataRow("07a", "inf ModusPonens", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("07b", "inf ModusPonens", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -254,6 +266,7 @@ type TestRename() =
     [<DataRow("07d", "inf ModusPonens", 0, "A1", 1, false, "already exists for axiom")>]
     [<DataRow("07e", "inf ModusPonens", 0, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("07f", "inf ModusPonens", 0, "xor", 1, false, "is a keyword")>]
+    [<DataRow("07g",  "inf ModusPonens", 0, "ModusPonens", 1, true, "")>] // same
     [<DataRow("07_1",  "byinf ModusPonens", 6, "Ren", 1, true, "")>]
     [<DataRow("07_1a", "byinf ModusPonens", 6, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("07_1b", "byinf ModusPonens", 6, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -261,6 +274,7 @@ type TestRename() =
     [<DataRow("07_1d", "byinf ModusPonens", 6, "A1", 1, false, "already exists for axiom")>]
     [<DataRow("07_1e", "byinf ModusPonens", 6, "Ren$1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("07_1f", "byinf ModusPonens", 6, "xor", 1, false, "is a keyword")>]
+    [<DataRow("07_1g", "byinf ModusPonens", 6, "ModusPonens", 1, true, "")>] // same
     [<DataRow("08",  "pred Q", 0, "Ren", 2, true, "")>]
     [<DataRow("08a", "pred Q", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("08b", "pred Q", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -268,6 +282,7 @@ type TestRename() =
     [<DataRow("08d", "pred Q", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("08e", "pred Q", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("08f", "pred Q", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("08g",  "pred Q", 0, "Q", 2, true, "")>] // same
     [<DataRow("08_1",  "Q(f)", 0, "Ren", 2, true, "")>]
     [<DataRow("08_1a", "Q(f)", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("08_1b", "Q(f)", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -275,6 +290,7 @@ type TestRename() =
     [<DataRow("08_1d", "Q(f)", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("08_1e", "Q(f)", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("08_1f", "Q(f)", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("08_1g",  "Q(f)", 0, "Q", 2, true, "")>] // same
     [<DataRow("08_2",  "bydef Q", 6, "Ren", 2, true, "")>]
     [<DataRow("08_2a", "bydef Q", 6, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("08_2b", "bydef Q", 6, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -282,6 +298,7 @@ type TestRename() =
     [<DataRow("08_2d", "bydef Q", 6, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("08_2e", "bydef Q", 6, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("08_2f", "bydef Q", 6, "xor", 2, false, "is a keyword")>]
+    [<DataRow("08_2g",  "bydef Q", 6, "Ren", 2, true, "")>] // true
     [<DataRow("09",  "func Id", 0, "Ren", 2, true, "")>]
     [<DataRow("09a", "func Id", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("09b", "func Id", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -289,6 +306,7 @@ type TestRename() =
     [<DataRow("09d", "func Id", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("09e", "func Id", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("09f", "func Id", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("09g",  "func Id", 0, "Id", 2, true, "")>] // true
     [<DataRow("09_1",  "Id(true)", 0, "Ren", 2, true, "")>]
     [<DataRow("09_1a", "Id(true)", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("09_1b", "Id(true)", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -296,6 +314,7 @@ type TestRename() =
     [<DataRow("09_1d", "Id(true)", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("09_1e", "Id(true)", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("09_1f", "Id(true)", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("09_1g",  "Id(true)", 0, "Id", 2, true, "")>] // true
     [<DataRow("10",  "prf T2$1", 0, "Ren$1", 1, true, "")>]
     [<DataRow("10a", "prf T2$1", 0, "1", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("10b", "prf T2$1", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
@@ -304,6 +323,7 @@ type TestRename() =
     [<DataRow("10e", "prf T2$1", 0, "Ren", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+`")>]
     [<DataRow("10f", "prf T2$1", 0, "xor", 1, false, "is a keyword")>]
     [<DataRow("10g", "prf T2$1", 0, "T2$2", 1, false, "already exists for proof")>]
+    [<DataRow("10h",  "prf T2$1", 0, "T2$1", 1, true, "")>] // same
     [<DataRow("11",  "class Cls", 0, "Ren", 2, true, "")>]
     [<DataRow("11a", "class Cls", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("11b", "class Cls", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -311,6 +331,7 @@ type TestRename() =
     [<DataRow("11d", "class Cls", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("11e", "class Cls", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("11f", "class Cls", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("11g",  "class Cls", 0, "Cls", 2, true, "")>] // same
     [<DataRow("12",  "ext Digits", 0, "Ren", 2, true, "")>]
     [<DataRow("12a", "ext Digits", 0, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("12b", "ext Digits", 0, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -318,6 +339,7 @@ type TestRename() =
     [<DataRow("12d", "ext Digits", 0, "A1", 2, false, "already exists for axiom")>]
     [<DataRow("12e", "ext Digits", 0, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("12f", "ext Digits", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("12g",  "ext Digits", 0, "Digits", 2, true, "")>] // same
     [<DataRow("13",  "6. 2,4 |-", 0, "Ren", 1, true, "")>]
     [<DataRow("13a", "6. 2,4 |-", 0, "1", 1, false, "already exists for argument")>]
     [<DataRow("13b", "6. 2,4 |-", 0, "", 1, false, "must match pattern `[a-zA-Z0-9_]+`")>]
@@ -326,6 +348,7 @@ type TestRename() =
     [<DataRow("13e", "6. 2,4 |-", 0, "Ren$1", 1, false, "must match pattern `[a-zA-Z0-9_]+`")>]
     [<DataRow("13f", "6. 2,4 |-", 0, "xor", 1, false, "is a keyword")>]
     [<DataRow("13g", "6. 2,4 |-", 0, "8", 1, false, "")>]
+    [<DataRow("13h",  "6. 2,4 |-", 0, "6", 1, true, "")>] // same
     [<DataRow("13_1",  "6 |-", 0, "Ren", 1, true, "")>]
     [<DataRow("13_1a", "6 |-", 0, "1", 1, false, "already exists for argument")>]
     [<DataRow("13_1b", "6 |-", 0, "", 1, false, "must match pattern `[a-zA-Z0-9_]+`")>]
@@ -334,6 +357,7 @@ type TestRename() =
     [<DataRow("13_1e", "6 |-", 0, "Ren$1", 1, false, "must match pattern `[a-zA-Z0-9_]+`")>]
     [<DataRow("13_1f", "6 |-", 0, "xor", 1, false, "is a keyword")>]
     [<DataRow("13_1g", "6 |-", 0, "8", 1, false, "")>]
+    [<DataRow("13_1g",  "6 |-", 0, "6", 1, true, "")>] // same
     [<DataRow("14",  "T1$1:4", 0, "Ren", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+\:[a-zA-Z0-9_]+`")>]
     [<DataRow("14a", "T1$1:4", 0, "T1$1:5", 1, false, "already exists for argument")>]
     [<DataRow("14b", "T1$1:4", 0, "", 1, false, "must match pattern `[A-Z][a-zA-Z0-9_]*(?:\$\d+)+\:[a-zA-Z0-9_]+`")>]
@@ -346,9 +370,11 @@ type TestRename() =
     [<DataRow("14i", "T1$1:4", 0, "T1$1:A1", 1, true, "")>]
     [<DataRow("14j", "T1$1:4", 0, "T1$1:9", 1, true, "")>]
     [<DataRow("14j", "T1$1:4", 0, "Bla1$1:9", 1, false, "no proof with identifier `Bla1$1` exists")>]
-    [<DataRow("14k", "T1$1:4", 0, "T1$1:4", 1, true, "")>] // same rename
+    [<DataRow("14k", "T1$1:4", 0, "T1$1:4", 1, true, "")>] // same 
     [<DataRow("14l", "T1$1:4", 0, "T2$1:a", 1, true, "")>]
     [<DataRow("14m", "T1$1:4", 0, "T2$1:3", 1, false, "already exists for argument")>]
+    [<DataRow("15", "x, y:", 0, "z", 2, true, "")>]
+    [<DataRow("15a", "x, y:", 0, "y", 2, false, "already exists for variable")>]
     
     [<TestMethod>]
     member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =
