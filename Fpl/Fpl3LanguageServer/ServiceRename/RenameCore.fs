@@ -98,15 +98,6 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
         | Some next -> next.Scope |> Seq.map (fun kvp -> kvp.Value) |> Seq.tryFind (fun kvp -> kvp.FplId = name) 
         | None -> None
 
-    let collidesForOtherProof (fvJI:FplGenericNode) =
-        match fvJI.RefersTo with
-        | Some (:? FplArgument as arg) ->
-            let argId = newName.Split(":") |> Array.last
-            match arg.ParentProof.Scope.TryGetValue argId with 
-            | true, argInOtherProof -> Some argInOtherProof
-            | _,_ -> None
-        | _ -> None
-
     if declaration.FplId = newName then
         Result.Ok()
     elif keyWordSet.Contains newName then
@@ -148,7 +139,7 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
             | _ ->
                 let reason = reasonPattern PrimFplPascalCaseQualified "a pascal-case identifier followed by a one or more $number sequences"
                 Result.Error $"`{prefix}{reason}"
-        | PrimVariableL ->
+        | _ when declaration.Name = PrimVariableL || declaration.RefersTo.IsSome && declaration.RefersTo.Value.Name = PrimVariableL ->
             match collidesForScopeOfUltimateNode newName with
             | Some collision ->
                 Result.Error $"`{prefix}{reasonScope collision}"
@@ -161,6 +152,13 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
         | _ when not (matchesGrammar PrimFplPascalCase newName) ->
             let reason = reasonPattern PrimFplPascalCase "a pascal-case identifier"
             Result.Error $"`{prefix}{reason}"
+        | PrimMandatoryPredicateL
+        | PrimMandatoryFunctionalTermL ->
+            match collidesForScopeOfUltimateNode newName with
+            | Some collision ->
+                Result.Error $"{prefix}{reasonScope collision}"
+            | None ->
+                Result.Ok()
         | _ ->
             match collidesForMainBlock newName with
             | Some collision ->

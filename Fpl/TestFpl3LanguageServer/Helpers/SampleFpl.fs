@@ -192,9 +192,9 @@ let fplSecondCode = """
     def pred PrefTest() { dec x:obj; -x }
 
     // group 9: properties (FplMandatoryPredicate and FplMandatoryFunctionalTerm)
-    def cl PropCl {intr prty pred PropP() }
+    def cl PropCl {intr prty pred PropP() prty func PropF1()->obj }
     def pred PropTest() { dec x:PropCl; x.PropP() }
-    def cl PropFuncCl {intr prty func PropF()->obj }
+    def cl PropFuncCl {intr prty func PropF()->obj prty pred PropP1() }
     def pred PropFuncTest() { dec x:PropFuncCl; x.PropF() }
 
     // group 10: extensions (FplExtension and FplExtensionObj)
