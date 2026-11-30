@@ -1,74 +1,116 @@
-    
-    uses TestFirstCode
 
-    cor Le$1 {true}
-    cor Le$1$2 {true}
+uses TestFirstCode
 
-    prf Le$1$2$1 
-    {
-        1. bycor Le$1 |- true
-        2. byconj Co |- true
-        3. Le, Pr |- true
-        4. bycor Le$1$2 |- true
-        5. bycor Le$1 |- true
-        6. bycor Le$1$2 |- true
-    }
+cor Le$1 {true}
+cor Le$1$2 {true}
 
-    // group 1: variables used several times
-    axiom A4
-    {
-        dec x, y: pred;
-        (x ⇒ (y ⇒ x)) ⇒ (x ⇒ x)
-    }
+prf Le$1$2$1 
+{
+    1. bycor Le$1 |- true
+    2. byconj Co |- true
+    3. Le, Pr |- true
+    4. bycor Le$1$2 |- true
+    5. bycor Le$1 |- true
+    6. bycor Le$1$2 |- true
+}
 
-    // group 2: predicate used by byDef
-    def pred Q(f: pred) 
-    {
-        f
-    }
+// group 1: variables used several times
+axiom A4
+{
+    dec x, y: pred;
+    (x ⇒ (y ⇒ x)) ⇒ (x ⇒ x)
+}
 
-    thm T3
-    {
-        dec f: pred;
-        Q(f)
-    }
+// group 2: predicate used by byDef
+def pred Q(f: pred) 
+{
+    f
+}
 
-    prf T3$1
-    {
-        1. bydef Q |- f
-    }
+thm T3
+{
+    dec f: pred;
+    Q(f)
+}
 
-    // group 8: justification referring to a declaration in the second file (invalid by design)
-    prf T3$2
-    {
-        1. byax ExtAx |- true
-    }
+prf T3$1
+{
+    1. bydef Q |- f
+}
 
-    // group 3: functional term (grammar unverified)
-    def func Id(f: pred) -> pred
-    {
-        return f
-    }
+// group 8: justification referring to a declaration in the second file (invalid by design)
+prf T3$2
+{
+    1. byax ExtAx |- true
+}
 
-    // groups 4 and 5: classes with inheritance and a property (grammar unverified)
-    def class Cls
-    {
-        ctor Cls() { }
-        prty pred Pp() { Id(true) }
-    }
+// group 3: functional term (grammar unverified)
+def func Id(f: pred) -> pred
+{
+    return f
+}
 
-    def class Sub : Cls
-    {
-        dec
-            x:Cls
-            x:=Cls()
-        ;
-        ctor Sub() { dec base.Cls(); }
-        prty func T()->Cls
-    }
+// groups 4 and 5: classes with inheritance and a property (grammar unverified)
+def class Cls
+{
+    ctor Cls() { }
+    prty pred Pp() { Id(true) }
+}
 
-    def cl Cl1 
-    def pred Cl1Test(x,y,z:Cl1) 
+def class Sub : Cls
+{
+    dec
+        x:Cls
+        x:=Cls()
+    ;
+    ctor Sub() { dec base.Cls(); }
+    prty func T()->Cls
+}
 
-    def cl Cl2 symbol "∅" 
-    def pred Cl2Test() { ∅ = ∅ }
+def cl Cl1
+def pred Cl1Test(x,y,z:Cl1)
+
+def cl Cl2 symbol "∅" 
+def pred Cl2Test() { ∅ = ∅ }
+
+def pred Inf(a, b: obj) infix "=>" 1
+def pred InfTest() { dec x,y,z:obj; x => y => z}
+
+def func Post(a: obj) -> obj postfix "'" 
+def pred PostTest() { dec x:obj; x' }
+
+def func Pref(a: obj) -> obj prefix "-" 
+def pred PrefTest() { dec x:obj; -x }
+
+// group 9: properties (FplMandatoryPredicate and FplMandatoryFunctionalTerm)
+def cl PropCl {intr prty pred PropP() prty func PropF1()->obj }
+def pred PropTest() { dec x:PropCl; x.PropP() }
+def cl PropFuncCl {intr prty func PropF()->obj prty pred PropP1() }
+def pred PropFuncTest() { dec x:PropFuncCl; x.PropF() }
+
+// group 10: extensions (FplExtension and FplExtensionObj)
+ext Digits1 x @ /\d+/ -> N {return x}
+def pred ExtTest() {@Digits1}
+
+// group 11: array type occurrences (main types, involve FplVariableArray)
+def cl ArrCl {intr}
+def pred ArrTypeTest() {dec arr:*ind[ArrCl]; true}
+
+// group 12: array type occurrences (including index references)
+def cl ArrIdx {intr}
+def pred ArrIdxTest() {dec i:ArrIdx arr:*ind[obj] arr[i]:=undef; true}
+
+// group 13: array variable references (involve FplVariableArray)
+def pred ArrVarTest() {dec i,j:ind x:*pred[ind,ind] x[i,j]:=x[j,i]; true}
+
+// group 14: is operator (the second argument is a type reference)
+def cl IsCl {intr}
+def pred IsTest() {dec x:obj; is(x,IsCl)}
+
+prf T3$3
+{
+    1. T1 |- trivial
+    2. byconj Co |- trivial
+    3. bycor T1$2 |- trivial
+}
+

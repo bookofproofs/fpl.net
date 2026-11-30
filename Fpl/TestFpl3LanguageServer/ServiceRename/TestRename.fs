@@ -477,6 +477,23 @@ type TestRename() =
     [<DataRow("18_1e", "x.PropF()", 2, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("18_1f", "x.PropF()", 2, "xor", 2, false, "is a keyword")>]
     [<DataRow("18_1g", "x.PropF()", 2, "PropF", 2, true, "")>] // same 
+    [<DataRow("19",  "ext Digits", 4, "Ren", 2, true, "")>]
+    [<DataRow("19a", "ext Digits", 4, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("19b", "ext Digits", 4, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("19c", "ext Digits", 4, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("19d", "ext Digits", 4, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("19e", "ext Digits", 4, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("19f", "ext Digits", 4, "xor", 2, false, "is a keyword")>]
+    [<DataRow("19g", "ext Digits", 4, "Digits", 2, true, "")>] // same 
+    [<DataRow("19_1",  "@1}", 0, "Ren", 2, false, "symbolic expression")>]
+    [<DataRow("19_1a", "@1}", 0, "1", 2, false, "symbolic expression")>]
+    [<DataRow("19_1b", "@1}", 0, "", 2, false, "symbolic expression")>]
+    [<DataRow("19_1c", "@1}", 0, "x", 2, false, "symbolic expression")>]
+    [<DataRow("19_1d", "@1}", 0, "A1", 2, false, "symbolic expression")>]
+    [<DataRow("19_1e", "@1}", 0, "Ren$1", 2, false, "symbolic expression")>]
+    [<DataRow("19_1f", "@1}", 0, "xor", 2, false, "symbolic expression")>]
+    [<DataRow("19_1g", "@1}", 0, "Digits", 2, false, "symbolic expression")>] // same 
+
     [<TestMethod>]
     member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =
 

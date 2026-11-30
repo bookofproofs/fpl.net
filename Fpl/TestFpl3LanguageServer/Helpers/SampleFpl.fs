@@ -216,7 +216,7 @@ let fplSecondCode = """
     def cl IsCl {intr}
     def pred IsTest() {dec x:obj; is(x,IsCl)}
 
-    prf T3$2
+    prf T3$3
     {
         1. T1 |- trivial
         2. byconj Co |- trivial

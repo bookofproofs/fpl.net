@@ -84,6 +84,12 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
     let reasonScope (collision:FplGenericNode) = $"name already exists for {qualifiedNameSimple collision}{collision.StartPos}."
     let reasonKeyword name = $"`{name}` is a keyword."
     let reasonPattern pattern patternDescr = $"must match pattern `{pattern}` ({patternDescr})."
+    let reasonExtension (ref:FplGenericNode) =
+        match ref.RefersTo with 
+        | Some ext ->
+            $"cannot rename `@{ref.FplId}` because it is a symbolic expression of {qualifiedNameSimple ext}{ext.StartPos}"
+        | _ ->
+            $"cannot rename `@{ref.FplId}` because it is a symbolic expression of some undefined extension"
 
     let collidesForScopeOfUltimateNode (name:string) =
         match declaration.UltimateBlockNode with
@@ -98,11 +104,14 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
         | Some next -> next.Scope |> Seq.map (fun kvp -> kvp.Value) |> Seq.tryFind (fun kvp -> kvp.FplId = name) 
         | None -> None
 
-    if declaration.FplId = newName then
+    match declaration.RefersTo with
+    | Some ref when ref.Name = PrimExtensionObj ->
+        Result.Error (reasonExtension ref)
+    | _ when declaration.FplId = newName ->
         Result.Ok()
-    elif keyWordSet.Contains newName then
+    | _ when keyWordSet.Contains newName ->
         Result.Error $"`{prefix}{reasonKeyword newName}"
-    else
+    | _ ->
         match declaration.Name with
         | PrimJIByProofArgument ->
             if not (matchesGrammar PrimFplArgumentInAnotherProof newName) then
