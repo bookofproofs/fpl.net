@@ -55,8 +55,8 @@ type TestRename() =
     // expectedEditCount is the number of nodes that find-references returns for the same cursor
     [<DataRow("01", "axiom A1", 0, "Ax1", 3, 1)>]
     [<DataRow("01a", "byax A1", 5, "Ax1", 3, 1)>]
-    [<DataRow("02", "theorem T1", 0, "Renamed", 3, 1)>]
-    [<DataRow("02a", "cor T1$2", 0, "Renamed", 2, 1)>]
+    [<DataRow("02", "theorem T1", 0, "Renamed", 4, 1)>]
+    [<DataRow("02a", "cor T1$2", 0, "Renamed$1", 3, 1)>]
     [<DataRow("03", "inf ModusPonens", 0, "Renamed", 5, 1)>]
     [<DataRow("03a", "byinf ModusPonens", 0, "Renamed", 5, 1)>]
     // find references to arguments that have justifications
@@ -70,12 +70,12 @@ type TestRename() =
     // cross-file referencing
     [<DataRow("07", "lem Le", 0, "Renamed", 3, 1)>]
     [<DataRow("07a", "Le, Pr", 0, "Renamed", 2, 2)>]
-    [<DataRow("08", "conj Co", 0, "Renamed", 2, 1)>]
-    [<DataRow("08a", "byconj Co", 0, "Renamed", 2, 2)>]
-    [<DataRow("09", "cor Le$1", 0, "Renamed", 5, 2)>]
-    [<DataRow("09a", "bycor Le$1", 0, "Renamed", 3, 2)>]
-    [<DataRow("10", "cor Le$1$2", 0, "Renamed", 5, 2)>]
-    [<DataRow("10a", "bycor Le$1$2", 0, "Renamed", 3, 2)>]
+    [<DataRow("08", "conj Co", 0, "Renamed", 3, 1)>]
+    [<DataRow("08a", "byconj Co", 0, "Renamed", 3, 2)>]
+    [<DataRow("09", "cor Le$1", 0, "Renamed$1", 5, 2)>]
+    [<DataRow("09a", "bycor Le$1", 0, "Renamed$1", 3, 2)>]
+    [<DataRow("10", "cor Le$1$2", 0, "Renamed$1", 5, 2)>]
+    [<DataRow("10a", "bycor Le$1$2", 0, "Renamed$1", 3, 2)>]
     // group 1: variables
     [<DataRow("V01", "x, y:", 0, "z", 5, 2)>]
     [<DataRow("V01a", "(x ⇒ (y ⇒ x))", 1, "z", 5, 2)>]
@@ -104,6 +104,7 @@ type TestRename() =
     [<DataRow("Ext01a", "@1}", 0, "Renamed", 2, 2)>]
     // group 11: array type occurrences
     [<DataRow("Arr01", "cl ArrCl", 3, "Renamed", 2, 2)>]
+    [<DataRow("Arr01a", "*ind[ArrCl]", 5,  "Renamed", 2, 2)>]
     // group 12: array type occurrences with index references
     [<DataRow("Arr02", "cl ArrIdx", 3, "Renamed", 2, 2)>]
     // group 13: array variable references
@@ -493,6 +494,30 @@ type TestRename() =
     [<DataRow("19_1e", "@1}", 0, "Ren$1", 2, false, "symbolic expression")>]
     [<DataRow("19_1f", "@1}", 0, "xor", 2, false, "symbolic expression")>]
     [<DataRow("19_1g", "@1}", 0, "Digits", 2, false, "symbolic expression")>] // same 
+    [<DataRow("20",  "ctor Cls()", 5, "Ren", 2, true, "")>]
+    [<DataRow("20a", "ctor Cls()", 5, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20b", "ctor Cls()", 5, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20c", "ctor Cls()", 5, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20d", "ctor Cls()", 5, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("20e", "ctor Cls()", 5, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20f", "ctor Cls()", 5, "xor", 2, false, "is a keyword")>]
+    [<DataRow("20g", "ctor Cls()", 5, "Cls", 2, true, "")>] // same 
+    [<DataRow("20_1",  "x:=Cls()", 4, "Ren", 2, true, "")>]
+    [<DataRow("20_1a", "x:=Cls()", 4, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_1b", "x:=Cls()", 4, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_1c", "x:=Cls()", 4, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_1d", "x:=Cls()", 4, "A1", 2,  false, "already exists for axiom")>]
+    [<DataRow("20_1e", "x:=Cls()", 4, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_1f", "x:=Cls()", 4, "xor", 2, false, "is a keyword")>]
+    [<DataRow("20_1g", "x:=Cls()", 4, "Cls", 2, true, "")>] // same 
+    [<DataRow("20_2",  "base.Cls()", 6, "Ren", 2, true, "")>]
+    [<DataRow("20_2a", "base.Cls()", 6, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_2b", "base.Cls()", 6, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_2c", "base.Cls()", 6, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_2d", "base.Cls()", 6, "A1", 2,  false, "already exists for axiom")>]
+    [<DataRow("20_2e", "base.Cls()", 6, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("20_2f", "base.Cls()", 6, "xor", 2, false, "is a keyword")>]
+    [<DataRow("20_2g", "base.Cls()", 6, "Cls", 2, true, "")>] // same 
 
     [<TestMethod>]
     member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =

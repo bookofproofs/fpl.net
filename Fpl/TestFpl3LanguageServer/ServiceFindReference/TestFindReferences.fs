@@ -37,8 +37,8 @@ type TestFindReferences() =
 
     [<DataRow("01", "axiom A1", 0, "1~10~axiom A1, 1~52~byax A1, 1~56~byax A1", 1)>]
     [<DataRow("01a", "byax A1", 5, "1~10~axiom A1, 1~52~byax A1, 1~56~byax A1", 1)>]
-    [<DataRow("02", "theorem T1", 0, "1~39~theorem T1, 1~45~proof T1$1, 1~63~cor T1$2", 1)>]
-    [<DataRow("02a", "cor T1$2", 0, "1~39~theorem T1, 1~63~cor T1$2", 1)>]
+    [<DataRow("02", "theorem T1", 0, "1~39~theorem T1, 1~45~proof T1$1, 1~63~cor T1$2, 2~112~T1 |-", 1)>]
+    [<DataRow("02a", "cor T1$2", 0, "1~39~theorem T1, 1~63~cor T1$2, 2~114~bycor T1$2", 1)>]
     [<DataRow("03", "inf ModusPonens", 0, "1~30~inf ModusPonens, 1~54~byinf ModusPonens, 1~58~byinf ModusPonens, 1~75~byinf ModusPonens, 1~77~byinf ModusPonens", 1)>]
     [<DataRow("03a", "byinf ModusPonens", 0, "1~30~inf ModusPonens, 1~54~byinf ModusPonens, 1~58~byinf ModusPonens, 1~75~byinf ModusPonens, 1~77~byinf ModusPonens", 1)>]
     // find references to arguments that have justifications
@@ -52,8 +52,8 @@ type TestFindReferences() =
     // cross-file referencing
     [<DataRow("07", "lem Le", 0, "1~91~lem Le, 2~4~cor Le$1, 2~11~Le, Pr", 1)>]
     [<DataRow("07a", "Le, Pr", 0, "1~91~lem Le, 2~11~Le, Pr", 2)>]
-    [<DataRow("08", "conj Co", 0, "1~93~conj Co, 2~10~byconj Co", 1)>]
-    [<DataRow("08a", "byconj Co", 0, "1~93~conj Co, 2~10~byconj Co", 2)>]
+    [<DataRow("08", "conj Co", 0, "1~93~conj Co, 2~10~byconj Co, 2~113~byconj Co", 1)>]
+    [<DataRow("08a", "byconj Co", 0, "1~93~conj Co, 2~10~byconj Co, 2~113~byconj Co", 2)>]
     [<DataRow("09", "cor Le$1", 0, "1~91~lem Le, 2~4~cor Le$1, 2~5~cor Le$1$2, 2~9~bycor Le$1, 2~13~bycor Le$1", 2)>] 
     [<DataRow("09a", "bycor Le$1", 0, "2~4~cor Le$1, 2~9~bycor Le$1, 2~13~bycor Le$1", 2)>] 
     [<DataRow("10", "cor Le$1$2", 0, "2~4~cor Le$1, 2~5~cor Le$1$2, 2~7~prf Le$1$2$1, 2~12~bycor Le$1$2, 2~14~bycor Le$1$2", 2)>] 
@@ -95,6 +95,7 @@ type TestFindReferences() =
 
     // group 11: array type occurrences (main types, involve FplVariableArray)
     [<DataRow("Arr01", "cl ArrCl", 3, "2~96~cl ArrCl, 2~97~ArrCl]; true}", 2)>]
+    [<DataRow("Arr01a", "*ind[ArrCl]", 5, "2~96~cl ArrCl, 2~97~ArrCl]; true}", 2)>]
 
     // group 12: array type occurrences (including index references)
     [<DataRow("Arr02", "cl ArrIdx", 3, "2~100~cl ArrIdx, 2~101~ArrIdx arr:*ind[obj]", 2)>]

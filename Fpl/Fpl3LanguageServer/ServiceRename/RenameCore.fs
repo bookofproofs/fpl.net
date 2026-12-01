@@ -17,7 +17,6 @@ open Fpl2Interpreter.BasicTypes
 open Fpl2Interpreter.Helpers.Checks
 open Fpl2Interpreter.SymbolTable.Storage.Util
 open Fpl2Interpreter.SymbolTable.Types2.Variables
-open Fpl2Interpreter.SymbolTable.Types4.Proofs
 open Fpl2Interpreter.SymbolTable.GoToDefinition
 
 /// <summary>
@@ -53,7 +52,6 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<FplGenericNode, 
         | _ -> resolveDeclaration target
     match declaration with
     | None -> Result.Error "The identifier under the cursor does not resolve to a declaration."
-    | Some node when node.IsIntrinsic -> Result.Error $"The built-in symbol '{node.FplId}' cannot be renamed."
     | Some node when node.FplId = "" -> Result.Error "The node under the cursor has no identifier."
     | Some node -> Result.Ok node
 
