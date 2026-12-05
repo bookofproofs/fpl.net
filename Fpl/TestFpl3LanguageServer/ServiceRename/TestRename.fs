@@ -103,8 +103,9 @@ type TestRename() =
     [<DataRow("Ext01", "ext Digits", 4, "Renamed", 2, 2)>]
     [<DataRow("Ext01a", "@1}", 0, "Renamed", 2, 2)>]
     // group 11: array type occurrences
-    [<DataRow("Arr01", "cl ArrCl", 3, "Renamed", 2, 2)>]
-    [<DataRow("Arr01a", "*ind[ArrCl]", 5,  "Renamed", 2, 2)>]
+    [<DataRow("Arr01", "cl ArrCl", 3, "Renamed", 3, 2)>]
+    [<DataRow("Arr01a", "*ind[ArrCl]", 5,  "Renamed", 3, 2)>]
+    [<DataRow("Arr01b", "*ArrCl[ind]", 2,  "Renamed", 3, 2)>]
     // group 12: array type occurrences with index references
     [<DataRow("Arr02", "cl ArrIdx", 3, "Renamed", 2, 2)>]
     // group 13: array variable references
@@ -518,6 +519,14 @@ type TestRename() =
     [<DataRow("20_2e", "base.Cls()", 6, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("20_2f", "base.Cls()", 6, "xor", 2, false, "is a keyword")>]
     [<DataRow("20_2g", "base.Cls()", 6, "Cls", 2, true, "")>] // same 
+    [<DataRow("21",  "*ind[ArrCl]", 5, "Ren", 2, true, "")>]
+    [<DataRow("21a", "*ind[ArrCl]", 5, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21b", "*ind[ArrCl]", 5, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21c", "*ind[ArrCl]", 5, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21d", "*ind[ArrCl]", 5, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("21e", "*ind[ArrCl]", 5, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21f", "*ind[ArrCl]", 5, "xor", 2, false, "is a keyword")>]
+    [<DataRow("21g", "*ind[ArrCl]", 5, "ArrCl", 2, true, "")>] // same 
 
     [<TestMethod>]
     member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =

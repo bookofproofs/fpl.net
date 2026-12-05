@@ -122,11 +122,18 @@ type RenameHandler(languageServer: ILanguageServer) =
             RenameRegistrationOptions(DocumentSelector = documentSelector, PrepareProvider = true)
 
         /// <summary>
-        /// Returns the range of the identifier under the cursor. Rejected requests show a warning and return <c>null</c>.
+        /// Returns the range of the identifier under the cursor. Rejected requests fail the request with the
+        /// rejection reason, which the client shows as the rename error message.
         /// </summary>
         /// <param name="request">The request with the document URI and the 0-based cursor position.</param>
         /// <param name="cancellationToken">Cancellation token of the request.</param>
-        /// <returns>A task that yields the range of the identifier to rename, or <c>null</c> if rename is not possible.</returns>
+        /// <returns>A task that yields the range of the identifier to rename.</returns>
+        /// <remarks>
+        /// <c>prepareRename</c> has no "empty but valid" response: its contract requires a non-null range or an
+        /// error. Returning <c>null</c> here is rejected by the server's request pipeline with an
+        /// <c>ArgumentNullException</c>, so rejections are raised as exceptions instead, which the pipeline turns
+        /// into a normal JSON-RPC error response shown by the client.
+        /// </remarks>
         member _.Handle(request: PrepareRenameParams, cancellationToken: CancellationToken) : Task<RangeOrPlaceholderRange> =
             task {
                 logMsg languageServer "Task<RangeOrPlaceholderRange>" $"{logName}PrepareRename Handle"
@@ -142,20 +149,17 @@ type RenameHandler(languageServer: ILanguageServer) =
                 match heap.SymbolTable.CursorNode cursorPath line column with
                 | None ->
                     logMsg languageServer "no symbol-table node at the cursor" $"{logName}prepareRename"
-                    notifyRejection languageServer "No identifier at the cursor position."
-                    return Unchecked.defaultof<RangeOrPlaceholderRange>
+                    return failwith "No identifier at the cursor position."
                 | Some cursorNode ->
                     logMsg languageServer $"{cursorNode.Name} '{cursorNode.FplId}'" $"{logName}prepareRename cursor node"
                     match prepareRenameAt (sourceTextOf bufferManager) cursorNode with
                     | Result.Error message ->
                         logMsg languageServer message $"{logName}prepareRename rejected"
-                        notifyRejection languageServer message
-                        return Unchecked.defaultof<RangeOrPlaceholderRange>
+                        return failwith message
                     | Result.Ok(path, range) ->
                         if normalizePath path <> cursorPath then
                             logMsg languageServer $"declared in {path}" $"{logName}prepareRename rejected"
-                            notifyRejection languageServer "The identifier is declared in another file. Rename it there."
-                            return Unchecked.defaultof<RangeOrPlaceholderRange>
+                            return failwith "The identifier is declared in another file. Rename it there."
                         else
                             logMsg languageServer $"range {range.Start.Line}:{range.Start.Character}-{range.End.Line}:{range.End.Character}" $"{logName}prepareRename accepted"
                             return RangeOrPlaceholderRange(range)

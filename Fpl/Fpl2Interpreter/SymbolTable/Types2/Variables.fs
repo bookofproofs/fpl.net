@@ -649,7 +649,14 @@ type FplVariableArray(fplId, positions: Positions, parent: FplGenericNode) =
             this.SetTypeOccurrence(typeNodeOpt, pos1, pos2)
             // TODO prefer RefersTo over Scope when storing the type node of the variable array 
             match typeNodeOpt with 
-            | Some typeNode -> this.Scope.TryAdd(typeId, typeNode) |> ignore
+            | Some typeNode ->
+                let mainType = FplMapping((pos1,pos2), this) 
+                mainType.TypeId <- typeId
+                mainType.FplId <- typeId
+                mainType.RefersTo <- typeNodeOpt 
+                heap.SymbolTable.NodesCollector.Add mainType
+
+                this.Scope.TryAdd(typeId, typeNode) |> ignore
             | _ -> ()
             _dimensionTypesBeingSet <- true
         else

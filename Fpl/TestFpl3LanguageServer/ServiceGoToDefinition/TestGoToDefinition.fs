@@ -72,7 +72,8 @@ type TestGoToDefinitionSameFile () =
 
     // group 11: array type occurrences (main types, involve FplVariableArray)
     [<DataRow("Arr01", "cl ArrCl", 3, "cl ArrCl", 2)>]
-    [<DataRow("Arr01a", "*ind[ArrCl]", 5,  "cl ArrCl", 2)>]
+    [<DataRow("Arr01a", "*ind[ArrCl]", 5, "cl ArrCl", 2)>]
+    [<DataRow("Arr01b", "*ArrCl[ind]", 2, "cl ArrCl", 2)>]
 
     // group 12: array type occurrences (including index references)
     [<DataRow("Arr02", "cl ArrIdx", 3, "cl ArrIdx", 2)>]

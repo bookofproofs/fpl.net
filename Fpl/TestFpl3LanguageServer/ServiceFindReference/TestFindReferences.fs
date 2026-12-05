@@ -94,8 +94,9 @@ type TestFindReferences() =
     [<DataRow("Ext01a", "@1}", 0, "2~92~ext Digits, 2~93~@1}", 2)>]
 
     // group 11: array type occurrences (main types, involve FplVariableArray)
-    [<DataRow("Arr01", "cl ArrCl", 3, "2~96~cl ArrCl, 2~97~ArrCl]; true}", 2)>]
-    [<DataRow("Arr01a", "*ind[ArrCl]", 5, "2~96~cl ArrCl, 2~97~ArrCl]; true}", 2)>]
+    [<DataRow("Arr01", "cl ArrCl", 3, "2~96~cl ArrCl, 2~97~ArrCl] arr1:*ArrCl[ind];, 2~97~ArrCl[ind]; true}", 2)>]
+    [<DataRow("Arr01a", "*ind[ArrCl]", 5, "2~96~cl ArrCl, 2~97~ArrCl] arr1:*ArrCl[ind];, 2~97~ArrCl[ind]; true}", 2)>]
+    [<DataRow("Arr01b", "*ArrCl[ind]", 2, "2~96~cl ArrCl, 2~97~ArrCl] arr1:*ArrCl[ind];, 2~97~ArrCl[ind]; true}", 2)>]
 
     // group 12: array type occurrences (including index references)
     [<DataRow("Arr02", "cl ArrIdx", 3, "2~100~cl ArrIdx, 2~101~ArrIdx arr:*ind[obj]", 2)>]

@@ -203,7 +203,7 @@ let fplSecondCode = """
 
     // group 11: array type occurrences (main types, involve FplVariableArray)
     def cl ArrCl {intr}
-    def pred ArrTypeTest() {dec arr:*ind[ArrCl]; true}
+    def pred ArrTypeTest() {dec arr:*ind[ArrCl] arr1:*ArrCl[ind]; true}
 
     // group 12: array type occurrences (including index references)
     def cl ArrIdx {intr}
