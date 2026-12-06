@@ -95,9 +95,9 @@ type TestRename() =
     [<DataRow("C02", "cl Cl1", 3, "Renamed", 2, 2)>]
     [<DataRow("C02a", "z:Cl1", 3, "Renamed", 2, 2)>]
     // group 9: properties
-    [<DataRow("Pp01", "prty pred PropP", 10, "Renamed", 2, 2)>]
+    [<DataRow("Pp01", "prty pred PropP(", 10, "Renamed", 2, 2)>]
     [<DataRow("Pp01a", "x.PropP()", 2, "Renamed", 2, 2)>]
-    [<DataRow("Pp02", "prty func PropF", 10, "Renamed", 2, 2)>]
+    [<DataRow("Pp02", "prty func PropF(", 10, "Renamed", 2, 2)>]
     [<DataRow("Pp02a", "x.PropF()", 2, "Renamed", 2, 2)>]
     // group 10: extensions
     [<DataRow("Ext01", "ext Digits", 4, "Renamed", 2, 2)>]
@@ -450,14 +450,14 @@ type TestRename() =
     [<DataRow("16_3e", "z:Cl1", 3, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("16_3f", "z:Cl1", 3, "xor", 2, false, "is a keyword")>]
     [<DataRow("16_3g", "z:Cl1", 3, "Cl1", 2, true, "")>] // same 
-    [<DataRow("17",  "prty pred PropP", 10, "Ren", 2, true, "")>]
-    [<DataRow("17a", "prty pred PropP", 10, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
-    [<DataRow("17b", "prty pred PropP", 10, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
-    [<DataRow("17c", "prty pred PropP", 10, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
-    [<DataRow("17d", "prty pred PropP", 10, "PropF1", 2, false, "already exists for functional term property")>]
-    [<DataRow("17e", "prty pred PropP", 10, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
-    [<DataRow("17f", "prty pred PropP", 10, "xor", 2, false, "is a keyword")>]
-    [<DataRow("17g", "prty pred PropP", 10, "PropP", 2, true, "")>] // same 
+    [<DataRow("17",  "prty pred PropP(", 10, "Ren", 2, true, "")>]
+    [<DataRow("17a", "prty pred PropP(", 10, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("17b", "prty pred PropP(", 10, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("17c", "prty pred PropP(", 10, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("17d", "prty pred PropP(", 10, "PropF1", 2, false, "already exists for functional term property")>]
+    [<DataRow("17e", "prty pred PropP(", 10, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("17f", "prty pred PropP(", 10, "xor", 2, false, "is a keyword")>]
+    [<DataRow("17g", "prty pred PropP(", 10, "PropP", 2, true, "")>] // same 
     [<DataRow("17_1",  "x.PropP()", 2, "Ren", 2, true, "")>]
     [<DataRow("17_1a", "x.PropP()", 2, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("17_1b", "x.PropP()", 2, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]

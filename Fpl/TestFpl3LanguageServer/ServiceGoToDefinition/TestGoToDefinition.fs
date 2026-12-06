@@ -61,9 +61,9 @@ type TestGoToDefinitionSameFile () =
     [<DataRow("C02a", "z:Cl1", 3, "cl Cl1", 2)>]
 
     // group 9: properties (FplMandatoryPredicate and FplMandatoryFunctionalTerm)
-    [<DataRow("Pp01", "prty pred PropP", 10, "prty pred PropP", 2)>]
+    [<DataRow("Pp01", "prty pred PropP(", 10, "prty pred PropP(", 2)>]
     [<DataRow("Pp01a", "x.PropP()", 2, "prty pred PropP", 2)>]
-    [<DataRow("Pp02", "prty func PropF", 10, "prty func PropF", 2)>]
+    [<DataRow("Pp02", "prty func PropF(", 10, "prty func PropF(", 2)>]
     [<DataRow("Pp02a", "x.PropF()", 2, "prty func PropF", 2)>]
 
     // group 10: extensions (FplExtension and FplExtensionObj)
