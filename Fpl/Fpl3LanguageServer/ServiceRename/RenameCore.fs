@@ -146,7 +146,7 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
             | _ ->
                 let reason = reasonPattern PrimFplPascalCaseQualified "a pascal-case identifier followed by a one or more $number sequences"
                 Result.Error $"`{prefix}{reason}"
-        | _ when declaration.Name = PrimVariableL || declaration.RefersTo.IsSome && declaration.RefersTo.Value.Name = PrimVariableL ->
+        | _ when declaration.Name = PrimVariableL || declaration.Name = PrimVariableArrayL || declaration.RefersTo.IsSome && (declaration.RefersTo.Value.Name = PrimVariableL || declaration.RefersTo.Value.Name = PrimVariableArrayL) ->
             match collidesForScopeOfUltimateNode newName with
             | Some collision ->
                 Result.Error $"`{prefix}{reasonScope collision}"

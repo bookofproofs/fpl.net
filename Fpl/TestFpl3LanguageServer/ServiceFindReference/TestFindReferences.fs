@@ -104,6 +104,8 @@ type TestFindReferences() =
 
     // group 13: array variable references (involve FplVariableArray)
     [<DataRow("Arr03", "x:*pred[ind,ind]", 0, "2~104~x:*pred[ind,ind] x[i,j]:=x[j,i];, 2~104~x[i,j]:=x[j,i]; true}, 2~104~x[j,i]; true}", 2)>]
+    [<DataRow("Arr03a", "x[i,j]:=x[j,i]", 0,  "2~104~x:*pred[ind,ind] x[i,j]:=x[j,i];, 2~104~x[i,j]:=x[j,i]; true}, 2~104~x[j,i]; true}", 2)>]
+    [<DataRow("Arr03b", "x[i,j]:=x[j,i]", 8,  "2~104~x:*pred[ind,ind] x[i,j]:=x[j,i];, 2~104~x[i,j]:=x[j,i]; true}, 2~104~x[j,i]; true}", 2)>]
 
     // constructors
     [<DataRow("Co1", "ctor Cls()", 6, "2~56~ctor Cls(), 2~64~Cls(), 2~66~base.Cls(); }", 2)>]

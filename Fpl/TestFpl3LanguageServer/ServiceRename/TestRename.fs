@@ -111,6 +111,8 @@ type TestRename() =
     [<DataRow("Arr02a", "i:ArrIdx", 3, "Renamed", 2, 2)>]
     // group 13: array variable references
     [<DataRow("Arr03", "x:*pred[ind,ind]", 0, "z", 3, 2)>]
+    [<DataRow("Arr03a", "x[i,j]:=x[j,i]", 0, "z", 3, 2)>]
+    [<DataRow("Arr03b", "x[i,j]:=x[j,i]", 8, "z", 3, 2)>]
     // constructors
     [<DataRow("Co1", "ctor Cls()", 6, "Renamed", 3, 2)>]
     [<DataRow("Co1a", "x:=Cls()", 4, "Renamed", 3, 2)>]
@@ -544,6 +546,30 @@ type TestRename() =
     [<DataRow("22e", "i:ArrIdx", 3, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("22f", "i:ArrIdx", 3, "xor", 2, false, "is a keyword")>]
     [<DataRow("22g", "i:ArrIdx", 3, "ArrIdx", 2, true, "")>] // same 
+    [<DataRow("23",  "x:*pred[ind,ind]", 0, "z", 2, true, "")>]
+    [<DataRow("23a", "x:*pred[ind,ind]", 0, "i", 2, false, "already exists for variable")>]
+    [<DataRow("23b", "x:*pred[ind,ind]", 0, "", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23c", "x:*pred[ind,ind]", 0, "6", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23d", "x:*pred[ind,ind]", 0, "A1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23e", "x:*pred[ind,ind]", 0, "Ren$1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23f", "x:*pred[ind,ind]", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("23g", "x:*pred[ind,ind]", 0, "x", 2, true, "")>] // same 
+    [<DataRow("23_1",  "x[i,j]:=x[j,i]", 0, "z", 2, true, "")>]
+    [<DataRow("23_1a", "x[i,j]:=x[j,i]", 0, "i", 2, false, "already exists for variable")>]
+    [<DataRow("23_1b", "x[i,j]:=x[j,i]", 0, "", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_1c", "x[i,j]:=x[j,i]", 0, "6", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_1d", "x[i,j]:=x[j,i]", 0, "A1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_1e", "x[i,j]:=x[j,i]", 0, "Ren$1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_1f", "x[i,j]:=x[j,i]", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("23_1g", "x[i,j]:=x[j,i]", 0, "x", 2, true, "")>] // same 
+    [<DataRow("23_2",  "x[i,j]:=x[j,i]", 8, "z", 2, true, "")>]
+    [<DataRow("23_2a", "x[i,j]:=x[j,i]", 8, "i", 2, false, "already exists for variable")>]
+    [<DataRow("23_2b", "x[i,j]:=x[j,i]", 8, "", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_2c", "x[i,j]:=x[j,i]", 8, "6", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_2d", "x[i,j]:=x[j,i]", 8, "A1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_2e", "x[i,j]:=x[j,i]", 8, "Ren$1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
+    [<DataRow("23_2f", "x[i,j]:=x[j,i]", 8, "xor", 2, false, "is a keyword")>]
+    [<DataRow("23_2g", "x[i,j]:=x[j,i]", 8, "x", 2, true, "")>] // same 
 
     [<TestMethod>]
     member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =

@@ -81,6 +81,8 @@ type TestGoToDefinitionSameFile () =
 
     // group 13: array variable references (involve FplVariableArray)
     [<DataRow("Arr03", "x:*pred[ind,ind]", 0, "x:*pred[ind,ind]", 2)>]
+    [<DataRow("Arr03a", "x[i,j]:=x[j,i]", 0, "x:*pred[ind,ind]", 2)>]
+    [<DataRow("Arr03b", "x[i,j]:=x[j,i]", 8, "x:*pred[ind,ind]", 2)>]
 
     // constructors
     [<DataRow("Co1", "ctor Cls()", 6, "ctor Cls()", 2)>]
