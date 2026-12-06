@@ -108,6 +108,7 @@ type TestRename() =
     [<DataRow("Arr01b", "*ArrCl[ind]", 2,  "Renamed", 3, 2)>]
     // group 12: array type occurrences with index references
     [<DataRow("Arr02", "cl ArrIdx", 3, "Renamed", 2, 2)>]
+    [<DataRow("Arr02a", "i:ArrIdx", 3, "Renamed", 2, 2)>]
     // group 13: array variable references
     [<DataRow("Arr03", "x:*pred[ind,ind]", 0, "z", 3, 2)>]
     // constructors
@@ -527,6 +528,22 @@ type TestRename() =
     [<DataRow("21e", "*ind[ArrCl]", 5, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("21f", "*ind[ArrCl]", 5, "xor", 2, false, "is a keyword")>]
     [<DataRow("21g", "*ind[ArrCl]", 5, "ArrCl", 2, true, "")>] // same 
+    [<DataRow("21_1",  "*ind[ArrCl]", 3, "Ren", 2, true, "")>]
+    [<DataRow("21_1a", "*ArrCl[ind]", 3, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21_1b", "*ArrCl[ind]", 3, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21_1c", "*ArrCl[ind]", 3, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21_1d", "*ArrCl[ind]", 3, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("21_1e", "*ArrCl[ind]", 3, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("21_1f", "*ArrCl[ind]", 3, "xor", 2, false, "is a keyword")>]
+    [<DataRow("21_1g", "*ArrCl[ind]", 3, "ArrCl", 2, true, "")>] // same 
+    [<DataRow("22",  "i:ArrIdx", 3, "Ren", 2, true, "")>]
+    [<DataRow("22a", "i:ArrIdx", 3, "1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("22b", "i:ArrIdx", 3, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("22c", "i:ArrIdx", 3, "x", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("22d", "i:ArrIdx", 3, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("22e", "i:ArrIdx", 3, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("22f", "i:ArrIdx", 3, "xor", 2, false, "is a keyword")>]
+    [<DataRow("22g", "i:ArrIdx", 3, "ArrIdx", 2, true, "")>] // same 
 
     [<TestMethod>]
     member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =
