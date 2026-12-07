@@ -128,7 +128,7 @@ type TestRename() =
     [<DataRow("Pos01", "func Post", 0, "Renamed", 2, 2)>]
     [<DataRow("Pos01a", "x'", 1, "Renamed", 2, 2)>]
     // prefix operation
-    [<DataRow("Pre01", "func Pre", 0, "Renamed", 2, 2)>]
+    [<DataRow("Pre01", """prefix "-""", 8, "Renamed", 2, 2)>]
     [<DataRow("Pre01a", "-x", 0, "Renamed", 2, 2)>]
     // symbol operation
     [<DataRow("Sym01", "cl Cl2", 0, "Renamed", 3, 2)>]

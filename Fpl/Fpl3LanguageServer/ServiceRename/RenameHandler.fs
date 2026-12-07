@@ -7,7 +7,6 @@
 /// </remarks>
 module Fpl3LanguageServer.ServiceRename.RenameHandler
 
-open System
 open System.IO
 open System.Threading
 open System.Threading.Tasks
@@ -19,6 +18,7 @@ open OmniSharp.Extensions.LanguageServer.Protocol.Models
 open OmniSharp.Extensions.LanguageServer.Protocol.Server
 open OmniSharp.Extensions.LanguageServer.Protocol.Window
 open Microsoft.Extensions.DependencyInjection
+open OmniSharp.Extensions.JsonRpc
 open Fpl0Base.Errors.Diagnostics
 open Fpl2Interpreter.SymbolTable.Storage.Heap
 open Fpl3LanguageServer.Buffers.Logging
@@ -130,9 +130,11 @@ type RenameHandler(languageServer: ILanguageServer) =
         /// <returns>A task that yields the range of the identifier to rename.</returns>
         /// <remarks>
         /// <c>prepareRename</c> has no "empty but valid" response: its contract requires a non-null range or an
-        /// error. Returning <c>null</c> here is rejected by the server's request pipeline with an
-        /// <c>ArgumentNullException</c>, so rejections are raised as exceptions instead, which the pipeline turns
-        /// into a normal JSON-RPC error response shown by the client.
+        /// error. Returning <c>null</c> is rejected by the server's request pipeline with an
+        /// <c>ArgumentNullException</c>, and raising a plain <c>System.Exception</c> (e.g. via <c>failwith</c>)
+        /// is reported by the client as "Internal Error". <c>RpcErrorException</c> is the library's own error
+        /// type for request-level rejections: the pipeline turns it into a normal JSON-RPC error response, which
+        /// the client shows as the rename rejection message instead of a crash.
         /// </remarks>
         member _.Handle(request: PrepareRenameParams, cancellationToken: CancellationToken) : Task<RangeOrPlaceholderRange> =
             task {
@@ -149,17 +151,17 @@ type RenameHandler(languageServer: ILanguageServer) =
                 match heap.SymbolTable.CursorNode cursorPath line column with
                 | None ->
                     logMsg languageServer "no symbol-table node at the cursor" $"{logName}prepareRename"
-                    return failwith "No identifier at the cursor position."
+                    return raise (RpcErrorException(0, "No identifier at the cursor position."))
                 | Some cursorNode ->
                     logMsg languageServer $"{cursorNode.Name} '{cursorNode.FplId}'" $"{logName}prepareRename cursor node"
                     match prepareRenameAt (sourceTextOf bufferManager) cursorNode with
                     | Result.Error message ->
                         logMsg languageServer message $"{logName}prepareRename rejected"
-                        return failwith message
+                        return raise (RpcErrorException(0, message))
                     | Result.Ok(path, range) ->
                         if normalizePath path <> cursorPath then
                             logMsg languageServer $"declared in {path}" $"{logName}prepareRename rejected"
-                            return failwith "The identifier is declared in another file. Rename it there."
+                            return raise (RpcErrorException(0, "The identifier is declared in another file. Rename it there."))
                         else
                             logMsg languageServer $"range {range.Start.Line}:{range.Start.Character}-{range.End.Line}:{range.End.Character}" $"{logName}prepareRename accepted"
                             return RangeOrPlaceholderRange(range)
