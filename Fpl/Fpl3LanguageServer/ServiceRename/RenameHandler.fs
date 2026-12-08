@@ -151,17 +151,17 @@ type RenameHandler(languageServer: ILanguageServer) =
                 match heap.SymbolTable.CursorNode cursorPath line column with
                 | None ->
                     logMsg languageServer "no symbol-table node at the cursor" $"{logName}prepareRename"
-                    return raise (RpcErrorException(0, "No identifier at the cursor position."))
+                    return raise (RpcErrorException(0, null, "No identifier at the cursor position."))
                 | Some cursorNode ->
                     logMsg languageServer $"{cursorNode.Name} '{cursorNode.FplId}'" $"{logName}prepareRename cursor node"
                     match prepareRenameAt (sourceTextOf bufferManager) cursorNode with
                     | Result.Error message ->
                         logMsg languageServer message $"{logName}prepareRename rejected"
-                        return raise (RpcErrorException(0, message))
+                        return raise (RpcErrorException(0, null, message))
                     | Result.Ok(path, range) ->
                         if normalizePath path <> cursorPath then
                             logMsg languageServer $"declared in {path}" $"{logName}prepareRename rejected"
-                            return raise (RpcErrorException(0, "The identifier is declared in another file. Rename it there."))
+                            return raise (RpcErrorException(0, null, "The identifier is declared in another file. Rename it there."))
                         else
                             logMsg languageServer $"range {range.Start.Line}:{range.Start.Character}-{range.End.Line}:{range.End.Character}" $"{logName}prepareRename accepted"
                             return RangeOrPlaceholderRange(range)
