@@ -121,19 +121,19 @@ type TestRename() =
     [<DataRow("PR01", "prop Pr", 5, "Renamed", 2, 1)>]
     [<DataRow("PR01a", "Le, Pr |-", 4, "Renamed", 2, 2)>]
     // infix operation
-    [<DataRow("I01", "pred Inf", 0, "Renamed", 3, 2)>]
-    [<DataRow("I01a", "x => y", 2, "Renamed", 3, 2)>]
-    [<DataRow("I01b", "y => z", 3, "Renamed", 3, 2)>]
+    [<DataRow("I01", """infix "=>" 1""", 8, "⇒", 3, 2)>]
+    [<DataRow("I01a", "x => y", 2, "⇒", 3, 2)>]
+    [<DataRow("I01b", "y => z", 3, "⇒", 3, 2)>]
     // postfix operation
-    [<DataRow("Pos01", "func Post", 0, "Renamed", 2, 2)>]
-    [<DataRow("Pos01a", "x'", 1, "Renamed", 2, 2)>]
+    [<DataRow("Pos01", """postfix "'""", 9, "!", 2, 2)>]
+    [<DataRow("Pos01a", "x'", 1, "!", 2, 2)>]
     // prefix operation
-    [<DataRow("Pre01", """prefix "-""", 8, "Renamed", 2, 2)>]
-    [<DataRow("Pre01a", "-x", 0, "Renamed", 2, 2)>]
+    [<DataRow("Pre01", """prefix "-""", 8, "~", 2, 2)>]
+    [<DataRow("Pre01a", "-x", 0, "~", 2, 2)>]
     // symbol operation
-    [<DataRow("Sym01", "cl Cl2", 0, "Renamed", 3, 2)>]
-    [<DataRow("Sym01a", "∅ = ∅", 0, "Renamed", 3, 2)>]
-    [<DataRow("Sym02a", "∅ = ∅", 4, "Renamed", 3, 2)>]
+    [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 19, "∠", 3, 2)>]
+    [<DataRow("Sym01a", "∅ = ∅", 0, "∠", 3, 2)>]
+    [<DataRow("Sym02a", "∅ = ∅", 4, "∠", 3, 2)>]
     // group 14: is operator
     [<DataRow("IS01", "cl IsCl", 3, "Renamed", 2, 2)>]
     [<DataRow("IS01a", "is(x,IsCl)", 5, "Renamed", 2, 2)>]

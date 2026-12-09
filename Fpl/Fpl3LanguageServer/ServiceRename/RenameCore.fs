@@ -274,6 +274,31 @@ let prepareRenameAt (sourceTextOf: string -> string) (cursorNode: FplGenericNode
             | None -> Result.Error "The identifier range cannot be determined."
 
 /// <summary>
+/// Returns true if the node is a reference to the symbolic notation (infix, prefix, postfix or plain
+/// symbol) of a definition, as opposed to a reference to its PascalCase identifier.
+/// </summary>
+/// <param name="node">Candidate reference node that resolves to <paramref name="declaration"/>.</param>
+/// <param name="declaration">Declaration that <paramref name="node"/> refers to.</param>
+/// <returns>
+/// <c>true</c> if the node's own identifier is the operator's declared symbol rather than the
+/// declaration's PascalCase identifier; otherwise <c>false</c>.
+/// </returns>
+/// <remarks>
+/// A definition such as <c>def pred Impl(...) infix "⇒" 0</c> can be used either by its PascalCase
+/// identifier (<c>Impl(f, g)</c>) or by its declared symbol (<c>f ⇒ g</c>). Both usages set
+/// <c>RefersTo</c> to the same declaration (see <c>checkSIG01Diagnostics</c>), so <c>findReferenceNodes</c>
+/// reports both for either usage. Renaming the PascalCase identifier must only touch the identifier
+/// usages; the symbol usages are a separate notational occurrence (see <c>declarationOf</c>).
+/// </remarks>
+let private isSymbolicNotationOccurrence (node: FplGenericNode) (declaration: FplGenericNode) : bool =
+    match declaration.ExpressionType with
+    | FixType.Infix _
+    | FixType.Prefix _
+    | FixType.Postfix _
+    | FixType.Symbol _ -> node.FplId <> "" && node.FplId <> declaration.FplId
+    | _ -> false
+
+/// <summary>
 /// Computes the edits that rename the declaration under the cursor and all nodes that refer to it.
 /// </summary>
 /// <param name="sourceTextOf">Returns the source text that the symbol table was built from for a file path.</param>
@@ -308,6 +333,12 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
             let references =
                 findReferenceNodes cursorNode nodes
                 |> List.filter (fun node -> node.FplId <> "")
+                |> List.filter (fun node ->
+                    // When the cursor started on the declaration's PascalCase identifier (not on its
+                    // symbol), exclude symbolic-notation occurrences of the same declaration; they are
+                    // renamed separately, through the symbol itself.
+                    cursorNode.FplId <> declaration.FplId
+                    || not (isSymbolicNotationOccurrence node declaration))
 
             let located =
                 references
@@ -323,4 +354,6 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
                     |> List.distinctBy (fun (path, r, _) ->
                         path, r.Start.Line, r.Start.Character, r.End.Line, r.End.Character)
                 Result.Ok edits
+
+
 
