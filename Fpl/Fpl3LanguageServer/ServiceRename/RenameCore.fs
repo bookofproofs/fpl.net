@@ -108,18 +108,18 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
     | _ when declaration.FplId = newName ->
         Result.Ok()
     | _ when keyWordSet.Contains newName ->
-        Result.Error $"`{prefix}{reasonKeyword newName}"
+        Result.Error $"{prefix}{reasonKeyword newName}"
     | _ ->
         match declaration.Name with
         | PrimJIByProofArgument ->
             if not (matchesGrammar PrimFplArgumentInAnotherProof newName) then
                 let reason = reasonPattern PrimFplArgumentInAnotherProof "an argument identifier in another proof"
-                Result.Error $"`{prefix}{reason}"
+                Result.Error $"{prefix}{reason}"
             else                 
                 let candidates, proofName, argId = findCandidatesForArgumentInAnotherProofIdentifier newName
                 if candidates.Length = 0 then
                     let reason = $"no proof with identifier `{proofName}` exists"
-                    Result.Error $"`{prefix}{reason}"
+                    Result.Error $"{prefix}{reason}"
                 else
                     let candidate = candidates.Head
                     match candidate.Scope.TryGetValue argId with
@@ -135,7 +135,7 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
             | None when matchesGrammar PrimFplArgumentId newName -> Result.Ok()
             | _ ->
                 let reason = reasonPattern PrimFplArgumentId "an argument identifier"
-                Result.Error $"`{prefix}{reason}"
+                Result.Error $"{prefix}{reason}"
         | PrimJIByCor
         | LiteralPrfL 
         | LiteralCorL ->
@@ -145,20 +145,20 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
             | None when matchesGrammar PrimFplPascalCaseQualified newName -> Result.Ok()
             | _ ->
                 let reason = reasonPattern PrimFplPascalCaseQualified "a pascal-case identifier followed by a one or more $number sequences"
-                Result.Error $"`{prefix}{reason}"
+                Result.Error $"{prefix}{reason}"
         | _ when declaration.Name = PrimVariableL || declaration.Name = PrimVariableArrayL || declaration.RefersTo.IsSome && (declaration.RefersTo.Value.Name = PrimVariableL || declaration.RefersTo.Value.Name = PrimVariableArrayL) ->
             match collidesForScopeOfUltimateNode newName with
             | Some collision ->
-                Result.Error $"`{prefix}{reasonScope collision}"
+                Result.Error $"{prefix}{reasonScope collision}"
             | None when matchesGrammar PrimFplLowerCase newName -> Result.Ok()
             | _ when not (matchesGrammar PrimFplLowerCase newName)->
                 let reason = reasonPattern PrimFplLowerCase "a lower-case identifier"
-                Result.Error $"`{prefix}{reason}"
+                Result.Error $"{prefix}{reason}"
             | _ ->
                 Result.Ok()
         | _ when not (matchesGrammar PrimFplPascalCase newName) ->
             let reason = reasonPattern PrimFplPascalCase "a pascal-case identifier"
-            Result.Error $"`{prefix}{reason}"
+            Result.Error $"{prefix}{reason}"
         | PrimMandatoryPredicateL
         | PrimMandatoryFunctionalTermL ->
             match collidesForScopeOfUltimateNode newName with

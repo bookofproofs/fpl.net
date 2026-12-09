@@ -1,1 +1,16 @@
-    def class Cls def class Sub : Cls { dec x:Cls x:=Cls() ; ctor Sub() { } }
+def pred Impl(f, g: pred) infix "⇒" 0
+{
+    impl(f,g)
+}
+
+axiom AInfix
+{
+    dec f, g: pred;
+    f ⇒ (g ⇒ f)
+}
+
+axiom AWithoutInfix
+{
+    dec f, g: pred;
+    Impl(f, Impl(g,f))
+}
