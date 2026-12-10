@@ -339,15 +339,15 @@ type FplReference(positions: Positions, parent: FplGenericNode) =
         match signatureType, headObj.ExpressionType with
         | SignatureType.Type, _ ->
             prefixNotation()
-        | _, FixType.Infix (symbol, _) ->
+        | _, FixType.Infix (symbol, _, _) ->
             getNotationTwoArgs this symbol signatureType (headObj.Type SignatureType.Type)
-        | _, FixType.Symbol symbol -> symbol
-        | _, FixType.Prefix symbol ->
+        | _, FixType.Symbol(symbol, _) -> symbol
+        | _, FixType.Prefix(symbol, _) ->
             if isSimpleExpression this.ArgList[0] then
                 $"{symbol}{args}"
             else
                 $"{symbol}({args})"
-        | _, FixType.Postfix symbol ->
+        | _, FixType.Postfix(symbol, _) ->
             if isSimpleExpression this.ArgList[0] then
                 $"{args}{symbol}"
             else

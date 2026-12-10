@@ -52,17 +52,17 @@ let evalExtendSymbols ast =
     match ast with
     | Ast.SymbolDecl((pos1, pos2), symbol) -> 
         let fv = heap.Eval.PeekEvalStack()
-        fv.ExpressionType <- FixType.Symbol symbol
-    | Ast.PrefixDecl((pos1, pos2), symbol) -> 
+        fv.ExpressionType <- FixType.Symbol(symbol, (pos1, pos2))
+    | Ast.PrefixDecl((pos1, pos2), symbol) ->
         let fv = heap.Eval.PeekEvalStack()
-        fv.ExpressionType <- FixType.Prefix symbol
+        fv.ExpressionType <- FixType.Prefix(symbol, (pos1, pos2))
     | Ast.PostfixDecl((pos1, pos2), symbol) -> 
         let fv = heap.Eval.PeekEvalStack()
-        fv.ExpressionType <- FixType.Postfix symbol
+        fv.ExpressionType <- FixType.Postfix(symbol, (pos1, pos2))
     | Ast.InfixDeclWithPrecedence((pos1, pos2), (symbol, precedenceAsts)) -> 
         let fv = heap.Eval.PeekEvalStack()
         evalRef.Value precedenceAsts
-        fv.ExpressionType <- FixType.Infix (symbol, fv.AuxiliaryInfo)
+        fv.ExpressionType <- FixType.Infix(symbol, fv.AuxiliaryInfo, (pos1, pos2))
     | Ast.Precedence((pos1, pos2), precedence) ->
         let fv = heap.Eval.PeekEvalStack()
         fv.AuxiliaryInfo <- precedence

@@ -12,13 +12,19 @@ open Fpl1Parser.Types
 /// Discriminated union representing the fixity of an operator or literal in FPL.
 /// </summary>
 /// <remarks>
-/// Cases carry the user-visible symbol and precedence where applicable.
+/// Cases carry the user-visible symbol, precedence where applicable, and the source position of the
+/// quoted symbol token in its declaration (e.g. the <c>"⇒"</c> in <c>infix "⇒" 0</c>). The position is
+/// <c>Positions.Zero</c> for fixities that are not constructed from a parsed declaration (<c>Paren</c>,
+/// <c>NoFix</c>), and is used by the rename service to locate the declaration-site occurrence of the
+/// symbol. Equality and hashing intentionally ignore the position, so existing comparisons by
+/// fixity kind, symbol and precedence keep working unchanged.
 /// </remarks>
+[<CustomEquality; NoComparison>]
 type FixType =
-    | Infix of string * int
-    | Postfix of string
-    | Prefix of string
-    | Symbol of string
+    | Infix of string * int * Positions
+    | Postfix of string * Positions
+    | Prefix of string * Positions
+    | Symbol of string * Positions
     | Paren
     | NoFix
 
@@ -27,10 +33,10 @@ type FixType =
     /// </summary>
     member this.Type =
         match this with
-        | Infix(symbol, precedence) -> sprintf "infix `%s` (with precedence `%i`)" symbol precedence
-        | Postfix symbol -> sprintf "postfix `%s` " symbol
-        | Prefix symbol -> sprintf "prefix `%s` " symbol
-        | Symbol symbol -> sprintf "symbol `%s`" symbol
+        | Infix(symbol, precedence, _) -> sprintf "infix `%s` (with precedence `%i`)" symbol precedence
+        | Postfix(symbol, _) -> sprintf "postfix `%s` " symbol
+        | Prefix(symbol, _) -> sprintf "prefix `%s` " symbol
+        | Symbol(symbol, _) -> sprintf "symbol `%s`" symbol
         | Paren -> "parens"
         | NoFix -> "no fix"
 
@@ -41,12 +47,63 @@ type FixType =
     /// <returns>User-defined literal or <paramref name="defaultSymbol"/>.</returns>
     member this.GetUserDefinedLiteral defaultSymbol =
         match this with
-        | Infix(symbol, _) -> symbol 
-        | Postfix symbol -> symbol
-        | Prefix symbol -> symbol
-        | Symbol symbol -> symbol
+        | Infix(symbol, _, _) -> symbol
+        | Postfix(symbol, _) -> symbol
+        | Prefix(symbol, _) -> symbol
+        | Symbol(symbol, _) -> symbol
         | Paren -> defaultSymbol
         | NoFix -> defaultSymbol
+
+    /// <summary>
+    /// Returns the source position of the declared symbol token, if this fixity was constructed from a
+    /// parsed declaration.
+    /// </summary>
+    /// <returns>
+    /// <c>Some(startPos, endPos)</c> for <c>Infix</c>, <c>Postfix</c>, <c>Prefix</c> and <c>Symbol</c>;
+    /// otherwise <c>None</c>.
+    /// </returns>
+    /// <remarks>
+    /// Used by the rename service to locate the declaration-site occurrence of a user-defined symbol,
+    /// as distinct from the declaration's PascalCase identifier.
+    /// </remarks>
+    member this.SymbolPositions =
+        match this with
+        | Infix(_, _, positions) -> Some positions
+        | Postfix(_, positions) -> Some positions
+        | Prefix(_, positions) -> Some positions
+        | Symbol(_, positions) -> Some positions
+        | Paren
+        | NoFix -> None
+
+    /// <summary>
+    /// Structural equality that ignores the carried <c>Positions</c>, so two fixities with the same
+    /// kind, symbol and precedence compare equal regardless of where the symbol was declared.
+    /// </summary>
+    override this.Equals(other) =
+        match other with
+        | :? FixType as that ->
+            match this, that with
+            | Infix(s1, p1, _), Infix(s2, p2, _) -> s1 = s2 && p1 = p2
+            | Postfix(s1, _), Postfix(s2, _) -> s1 = s2
+            | Prefix(s1, _), Prefix(s2, _) -> s1 = s2
+            | Symbol(s1, _), Symbol(s2, _) -> s1 = s2
+            | Paren, Paren -> true
+            | NoFix, NoFix -> true
+            | _ -> false
+        | _ -> false
+
+    /// <summary>
+    /// Hash code consistent with <see cref="Equals"/>: derived only from the fixity kind, symbol and
+    /// precedence, never from the carried <c>Positions</c>.
+    /// </summary>
+    override this.GetHashCode() =
+        match this with
+        | Infix(s, p, _) -> hash ("Infix", s, p)
+        | Postfix(s, _) -> hash ("Postfix", s)
+        | Prefix(s, _) -> hash ("Prefix", s)
+        | Symbol(s, _) -> hash ("Symbol", s)
+        | Paren -> hash "Paren"
+        | NoFix -> hash "NoFix"
 
 /// <summary>
 /// Kind of signature requested when resolving a node's identity.

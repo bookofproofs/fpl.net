@@ -1,4 +1,4 @@
-/// <summary>
+    /// <summary>
 /// Evaluators and helpers for AST nodes that represent expressions (infix, prefix/postfix, parentheses,
 /// qualified predicates and more).
 /// </summary>
@@ -38,11 +38,11 @@ let private getSymbolWithPrecedence (fv1:FplGenericNode) =
     match fv1.RefersTo with
     | None ->
         match fv1.ExpressionType with
-        | FixType.Infix (symb, prec) -> (symb, prec)
+        | FixType.Infix (symb, prec, _) -> (symb, prec)
         | _ -> ("", Int32.MinValue)
     | Some x ->
         match x.ExpressionType with
-        | FixType.Infix (symb, prec) -> (symb, prec)
+        | FixType.Infix (symb, prec, _) -> (symb, prec)
         | _ -> ("", Int32.MinValue)
 
 /// <summary>
@@ -77,7 +77,7 @@ let private getArgumentsSymbolWithPrecedence (node:FplGenericNode) =
 /// </remarks>
 let private checkSY013ForOperand (operand:FplGenericNode) (outerInfixOperator:FplGenericNode) =
     match outerInfixOperator.ExpressionType with
-    | FixType.Infix(outerInfixSymbol, outerPrecedence) ->
+    | FixType.Infix(outerInfixSymbol, outerPrecedence, _) ->
         match operand.ExpressionType with
         | FixType.Paren ->
             match getArgumentsSymbolWithPrecedence(operand) with 

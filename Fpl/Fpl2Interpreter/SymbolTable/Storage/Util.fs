@@ -36,13 +36,13 @@ let checkSIG01Diagnostics (fv: FplGenericNode) =
             |> Seq.filter isDefinition 
             |> Seq.iter (fun block ->
                 match block.ExpressionType with
-                | FixType.Prefix symbol
-                | FixType.Symbol symbol
-                | FixType.Postfix symbol ->
+                | FixType.Prefix(symbol, _)
+                | FixType.Symbol(symbol, _)
+                | FixType.Postfix(symbol, _) ->
                     if expressionId = symbol then
                         fv.RefersTo <- Some block 
                         fv.TypeId <- block.TypeId
-                | FixType.Infix(symbol, precedence) ->
+                | FixType.Infix(symbol, precedence, _) ->
                     if expressionId = symbol then
                         fv.RefersTo <- Some block
                         // replace the syntax infix operator by the semantics of the infix operator
@@ -79,7 +79,7 @@ let checkSIG02Diagnostics (fv:FplGenericNode) symbol precedence pos1 pos2 =
         |> Seq.map (fun kv1 -> kv1.Value)
         |> Seq.iter (fun block ->
             match block.ExpressionType with
-            | FixType.Infix(_, precedence) -> precedenceWasAlreadyThere precedence block |> ignore
+            | FixType.Infix(_, precedence, _) -> precedenceWasAlreadyThere precedence block |> ignore
             | _ -> ()))
     if precedences.ContainsKey(precedence) then
         let conflict = precedences[precedence].QualifiedStartPos

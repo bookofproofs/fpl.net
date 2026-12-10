@@ -86,7 +86,7 @@ let evalLeafTokens ast =
         fv.TypeId <- symbol
         fv.StartPos <- pos1
         fv.EndPos <- pos2
-        fv.ExpressionType <- FixType.Infix(symbol,-1)
+        fv.ExpressionType <- FixType.Infix(symbol, -1, (pos1, pos2))
         checkSIG01Diagnostics fv
     | Ast.PostFixSymbolWithPos((pos1, pos2), symbol) -> 
         let fv = heap.Eval.PeekEvalStack()
@@ -94,7 +94,7 @@ let evalLeafTokens ast =
         fv.TypeId <- symbol
         fv.StartPos <- pos1
         fv.EndPos <- pos2
-        fv.ExpressionType <- FixType.Postfix symbol
+        fv.ExpressionType <- FixType.Postfix(symbol, (pos1, pos2))
         checkSIG01Diagnostics fv
     | Ast.PrefixSymbolWithPos((pos1, pos2), symbol) -> 
         let fv = heap.Eval.PeekEvalStack()
@@ -102,8 +102,8 @@ let evalLeafTokens ast =
         fv.TypeId <- symbol
         fv.StartPos <- pos1
         fv.EndPos <- pos2
-        fv.ExpressionType <- FixType.Prefix symbol
+        fv.ExpressionType <- FixType.Prefix(symbol, (pos1, pos2))
         checkSIG01Diagnostics fv
 
     | _ ->
-        failwith (sprintf "{%O} is not a leaf token" ast) 
+        failwith (sprintf "{%O} is not a leaf token" ast)

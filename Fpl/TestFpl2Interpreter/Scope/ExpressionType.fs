@@ -477,6 +477,7 @@ type TestFplValueScopeExpressionType() =
         | None -> 
             Assert.IsTrue(false)
 
+
     [<DataRow("base1", LiteralTrue)>]
     [<DataRow("base2", LiteralFalse)>]
     [<DataRow("base3", LiteralUndef)>]
@@ -553,7 +554,7 @@ type TestFplValueScopeExpressionType() =
         | "base1" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base2" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base3" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
-        | "base4" -> Assert.AreEqual<FixType>(FixType.Prefix "-", base1.ExpressionType)
+        | "base4" -> Assert.AreEqual<FixType>(FixType.Prefix("-", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
         | "base5" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base6" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base7" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
@@ -586,11 +587,11 @@ type TestFplValueScopeExpressionType() =
         | "base12f" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base13f" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base14" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
-        | "base15" -> Assert.AreEqual<FixType>(FixType.Prefix "-", base1.ExpressionType)
-        | "base15a" -> Assert.AreEqual<FixType>(FixType.Postfix "'", base1.ExpressionType)
-        | "base15b" -> Assert.AreEqual<FixType>(FixType.Prefix "-", base1.ExpressionType)
-        | "base16" -> Assert.AreEqual<FixType>(FixType.Prefix "-", base1.ExpressionType)
-        | "base17" -> Assert.AreEqual<FixType>(FixType.Postfix "'", base1.ExpressionType)
+        | "base15" -> Assert.AreEqual<FixType>(FixType.Prefix("-", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base15a" -> Assert.AreEqual<FixType>(FixType.Postfix("'", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base15b" -> Assert.AreEqual<FixType>(FixType.Prefix("-", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base16" -> Assert.AreEqual<FixType>(FixType.Prefix("-", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base17" -> Assert.AreEqual<FixType>(FixType.Postfix("'", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
         | "base18" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base19" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base20" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
@@ -714,15 +715,15 @@ type TestFplValueScopeExpressionType() =
 
         match var with
         | "base1" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
-        | "base2" -> Assert.AreEqual<FixType>(FixType.Infix(">", -1), base1.ExpressionType)
-        | "base3" -> Assert.AreEqual<FixType>(FixType.Postfix "'", base1.ExpressionType)
-        | "base4" -> Assert.AreEqual<FixType>(FixType.Prefix "-", base1.ExpressionType)
-        | "base5" -> Assert.AreEqual<FixType>(FixType.Symbol "∅", base1.ExpressionType)
+        | "base2" -> Assert.AreEqual<FixType>(FixType.Infix(">", -1, (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base3" -> Assert.AreEqual<FixType>(FixType.Postfix("'", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base4" -> Assert.AreEqual<FixType>(FixType.Prefix("-", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base5" -> Assert.AreEqual<FixType>(FixType.Symbol("∅", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
         | "base5a" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
         | "base6" -> Assert.AreEqual<FixType>(FixType.NoFix, base1.ExpressionType)
-        | "base7" -> Assert.AreEqual<FixType>(FixType.Infix(">", -1), base1.ExpressionType)
-        | "base8" -> Assert.AreEqual<FixType>(FixType.Postfix "'", base1.ExpressionType)
-        | "base9" -> Assert.AreEqual<FixType>(FixType.Prefix "-", base1.ExpressionType)
+        | "base7" -> Assert.AreEqual<FixType>(FixType.Infix(">", -1, (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base8" -> Assert.AreEqual<FixType>(FixType.Postfix("'", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
+        | "base9" -> Assert.AreEqual<FixType>(FixType.Prefix("-", (base1.StartPos, base1.EndPos)), base1.ExpressionType)
         | _ -> Assert.IsTrue(false)
         prepareFplCode(filename, "", false) |> ignore
 

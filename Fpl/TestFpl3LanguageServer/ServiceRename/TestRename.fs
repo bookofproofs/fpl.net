@@ -131,7 +131,7 @@ type TestRename() =
     [<DataRow("Pre01", """prefix "-""", 8, "~", 2, 2)>]
     [<DataRow("Pre01a", "-x", 0, "~", 2, 2)>]
     // symbol operation
-    [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 19, "∠", 3, 2)>]
+    [<DataRow("Sym01", """symbol "∅""", 8, "∠", 3, 2)>]
     [<DataRow("Sym01a", "∅ = ∅", 0, "∠", 3, 2)>]
     [<DataRow("Sym02a", "∅ = ∅", 4, "∠", 3, 2)>]
     // group 14: is operator
