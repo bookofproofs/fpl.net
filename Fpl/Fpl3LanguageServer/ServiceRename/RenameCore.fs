@@ -32,18 +32,76 @@ let private isProofOrCorollary (node: FplGenericNode) : bool =
     node.Name = LiteralPrfL || node.Name = LiteralCorL
 
 /// <summary>
-/// Resolves the declaration that a cursor node refers to.
+/// Returns true if the declaration carries a user-defined symbolic notation (infix, prefix, postfix or
+/// plain symbol), as opposed to being referred to only by its PascalCase identifier.
+/// </summary>
+/// <param name="declaration">Declaration to test.</param>
+/// <returns><c>true</c> if <paramref name="declaration"/> declares a fixity symbol; otherwise <c>false</c>.</returns>
+let private hasUserDefinedSymbol (declaration: FplGenericNode) : bool =
+    match declaration.ExpressionType with
+    | FixType.Infix _
+    | FixType.Prefix _
+    | FixType.Postfix _
+    | FixType.Symbol _ -> true
+    | _ -> false
+
+/// <summary>
+/// Returns true if the node's own identifier is the declaration's user-defined symbolic notation rather
+/// than its PascalCase identifier.
+/// </summary>
+/// <param name="node">Candidate reference node that resolves to <paramref name="declaration"/>.</param>
+/// <param name="declaration">Declaration that <paramref name="node"/> refers to.</param>
+/// <returns>
+/// <c>true</c> if the node's own identifier is the operator's declared symbol rather than the
+/// declaration's PascalCase identifier; otherwise <c>false</c>.
+/// </returns>
+/// <remarks>
+/// A definition such as <c>def pred Impl(...) infix "⇒" 0</c> can be used either by its PascalCase
+/// identifier (<c>Impl(f, g)</c>) or by its declared symbol (<c>f ⇒ g</c>). Both usages set
+/// <c>RefersTo</c> to the same declaration (see <c>checkSIG01Diagnostics</c>), so <c>findReferenceNodes</c>
+/// reports both for either usage. A rename of the PascalCase identifier must only touch the identifier
+/// usages, and a rename of the symbol must only touch the symbol usages and its declaration site.
+/// </remarks>
+let private isSymbolicNotationOccurrence (node: FplGenericNode) (declaration: FplGenericNode) : bool =
+    hasUserDefinedSymbol declaration && node.FplId <> "" && node.FplId <> declaration.FplId
+
+/// <summary>
+/// Distinguishes which occurrence kind the cursor landed on, for declarations that carry a
+/// user-defined symbolic notation in addition to their PascalCase identifier.
+/// </summary>
+/// <remarks>
+/// <c>Identifier</c> is also used for every declaration that has no symbolic notation at all, which
+/// covers the vast majority of renames (variables, arguments, proofs, plain predicates, etc.).
+/// <c>Symbol</c> is only produced when the cursor itself sits on the declared infix/prefix/postfix/plain
+/// symbol token, either at its declaration site or at one of its usages.
+/// </remarks>
+type private RenameTarget =
+    | Identifier of declaration: FplGenericNode
+    | Symbol of declaration: FplGenericNode
+
+/// <summary>
+/// Returns the declaration that a rename target refers to, regardless of its occurrence kind.
+/// </summary>
+let private declarationOfTarget (target: RenameTarget) : FplGenericNode =
+    match target with
+    | Identifier declaration -> declaration
+    | Symbol declaration -> declaration
+
+/// <summary>
+/// Resolves the declaration that a cursor node refers to, together with the occurrence kind the cursor
+/// landed on (its PascalCase identifier or its user-defined symbolic notation).
 /// </summary>
 /// <param name="cursorNode">Innermost symbol-table node containing the cursor.</param>
 /// <returns>
-/// <c>Result.Ok</c> with the declaration, or <c>Result.Error</c> with a message for the client.
+/// <c>Result.Ok</c> with the rename target, or <c>Result.Error</c> with a message for the client.
 /// </returns>
 /// <remarks>
 /// Variables, proofs and corollaries are their own declarations. Every other node uses <c>resolveDeclaration</c>
 /// on its cursor target. An unresolved reference, an intrinsic (built-in) symbol and a node without an identifier
-/// are rejected.
+/// are rejected. If the declaration carries a user-defined symbolic notation and the cursor's own identifier is
+/// that symbol rather than the declaration's PascalCase identifier, the target is <c>Symbol</c>.
 /// </remarks>
-let private declarationOf (cursorNode: FplGenericNode) : Result<FplGenericNode, string> =
+let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, string> =
     let target = cursorTargetNode cursorNode
     let declaration =
         match target with
@@ -53,7 +111,14 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<FplGenericNode, 
     match declaration with
     | None -> Result.Error "The identifier under the cursor does not resolve to a declaration."
     | Some node when node.FplId = "" -> Result.Error "The node under the cursor has no identifier."
-    | Some node -> Result.Ok node
+    | Some declaration ->
+        // the cursor's own node (before unwrapping RefersTo) carries the clicked identifier;
+        // cursorNode.FplId can be empty for nodes without their own identifier (e.g. justifications),
+        // in which case the occurrence kind defaults to Identifier.
+        if isSymbolicNotationOccurrence cursorNode declaration then
+            Result.Ok(Symbol declaration)
+        else
+            Result.Ok(Identifier declaration)
 
 /// <summary>
 /// Returns true if the text matches the a whole pattern.
@@ -66,6 +131,64 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<FplGenericNode, 
 /// </remarks>
 let private matchesGrammar (pattern: string) (name: string) : bool =
     name <> "" && Regex.IsMatch(name, $"^{pattern}$", RegexOptions.CultureInvariant)
+
+/// <summary>
+/// Returns true if every character of <paramref name="symbol"/> belongs to <paramref name="validChars"/>.
+/// </summary>
+/// <param name="validChars">The set of characters the fixity kind allows (e.g. <c>LiteralValidInfixSymbols</c>).</param>
+/// <param name="symbol">Proposed new symbol.</param>
+/// <returns><c>true</c> if <paramref name="symbol"/> is non-empty and only uses characters of <paramref name="validChars"/>.</returns>
+let private matchesSymbolAlphabet (validChars: string) (symbol: string) : bool =
+    symbol <> "" && symbol |> Seq.forall validChars.Contains
+
+/// <summary>
+/// Validates a proposed new symbol for a declaration with a user-defined symbolic notation.
+/// </summary>
+/// <param name="declaration">The declaration whose symbol will be renamed.</param>
+/// <param name="newSymbol">The proposed new symbol.</param>
+/// <returns><c>Result.Ok ()</c> if the symbol is valid; otherwise <c>Result.Error</c> with the reason.</returns>
+/// <remarks>
+/// Checks the character set for the declared fixity kind (infix/prefix/postfix/plain symbol), then rejects
+/// collisions with any other declaration using the same symbol (and, for infix, the same precedence), mirroring
+/// <c>checkSIG01Diagnostics</c>/<c>checkSIG02Diagnostics</c>. Renaming a symbol to its current value is allowed.
+/// </remarks>
+let private validateNewSymbol (declaration: FplGenericNode) (newSymbol: string) (nodes: seq<FplGenericNode>) =
+    let prefix = $"`{newSymbol}` is not a valid {declaration.ExpressionType.Type} for {declaration.Name} `{declaration.FplId}`; "
+    let currentSymbol = declaration.ExpressionType.GetUserDefinedLiteral declaration.FplId
+    let reasonAlphabet validCharsDescr = $"must only use characters from {validCharsDescr}."
+    let reasonCollision (collision: FplGenericNode) =
+        $"the same symbol already exists for {qualifiedNameSimple collision}{collision.StartPos}."
+
+    // every other declaration whose own symbol would collide with newSymbol, for the same fixity kind
+    // (and, for infix, the same precedence)
+    let collidesWith () =
+        nodes
+        |> Seq.filter (fun node -> not (obj.ReferenceEquals(node, declaration)))
+        |> Seq.tryFind (fun node ->
+            match declaration.ExpressionType, node.ExpressionType with
+            | FixType.Infix(_, precedence, _), FixType.Infix(symbol, otherPrecedence, _) ->
+                symbol = newSymbol && precedence = otherPrecedence
+            | FixType.Prefix _, FixType.Prefix(symbol, _)
+            | FixType.Postfix _, FixType.Postfix(symbol, _)
+            | FixType.Symbol _, FixType.Symbol(symbol, _) -> symbol = newSymbol
+            | _ -> false)
+
+    if newSymbol = currentSymbol then
+        Result.Ok()
+    else
+        match declaration.ExpressionType with
+        | FixType.Infix _ when not (matchesSymbolAlphabet LiteralValidInfixSymbols newSymbol) ->
+            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidInfixSymbols)}"
+        | FixType.Prefix _ when not (matchesSymbolAlphabet LiteralValidPrefixSymbols newSymbol) ->
+            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidPrefixSymbols)}"
+        | FixType.Postfix _ when not (matchesSymbolAlphabet LiteralValidPostfixSymbols newSymbol) ->
+            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidPostfixSymbols)}"
+        | FixType.Symbol _ when not (matchesSymbolAlphabet LiteralValidObjectSymbols newSymbol) ->
+            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidObjectSymbols)}"
+        | _ ->
+            match collidesWith () with
+            | Some collision -> Result.Error $"{prefix}{reasonCollision collision}"
+            | None -> Result.Ok()
 
 /// <summary>
 /// Validates a proposed new name for the declaration.
@@ -172,7 +295,20 @@ let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<F
                 Result.Error $"{prefix}{reasonScope collision}"
             | None ->
                 Result.Ok()
- 
+
+/// <summary>
+/// Validates a proposed new name against the occurrence kind of the rename target: the PascalCase identifier
+/// grammar and scope rules for <c>Identifier</c>, or the symbol alphabet and collision rules for <c>Symbol</c>.
+/// </summary>
+/// <param name="target">The rename target, carrying the declaration and the occurrence kind.</param>
+/// <param name="newName">The proposed new name or symbol.</param>
+/// <param name="nodes">All flattened symbol-table nodes of the current evaluation, across all files.</param>
+/// <returns><c>Result.Ok ()</c> if the new name/symbol is valid; otherwise <c>Result.Error</c> with the reason.</returns>
+let private validateRenameTarget (target: RenameTarget) (newName: string) (nodes: seq<FplGenericNode>) =
+    match target with
+    | Identifier declaration -> validateNewName declaration newName nodes
+    | Symbol declaration -> validateNewSymbol declaration newName nodes
+
 /// <summary>
 /// Returns true if the character can be part of an FPL identifier.
 /// </summary>
@@ -245,6 +381,32 @@ let private identifierRange (node: FplGenericNode) (text: string) : Range option
             Some(Range(Start = toPosition text startIndex, End = toPosition text (startIndex + name.Length)))
 
 /// <summary>
+/// Returns the exact LSP range of a declaration's declared symbol token in the source text, using the
+/// position captured by the parser at declaration time (e.g. the <c>"⇒"</c> in <c>infix "⇒" 0</c>).
+/// </summary>
+/// <param name="declaration">Declaration whose symbol declaration site is located.</param>
+/// <param name="text">Full source text of the file that contains the declaration.</param>
+/// <returns>The range of the declared symbol, or <c>None</c> if the declaration has no symbolic notation.</returns>
+let private declaredSymbolRange (declaration: FplGenericNode) (text: string) : Range option =
+    declaration.ExpressionType.SymbolPositions
+    |> Option.map (fun (startPos, endPos) ->
+        Range(
+            Start = Position(Line = int startPos.Line - 1, Character = int startPos.Column - 1),
+            End = Position(Line = int endPos.Line - 1, Character = int endPos.Column - 1)))
+
+/// <summary>
+/// Returns the range of an occurrence of a rename target: the symbol token for <c>Symbol</c> occurrences of
+/// the declaration itself, the node's own <c>FplId</c> for every other node.
+/// </summary>
+/// <param name="target">The rename target, used to recognize the declaration's own symbol occurrence.</param>
+/// <param name="node">Candidate occurrence node (the declaration itself, or one of its references).</param>
+/// <param name="text">Full source text of the file that contains <paramref name="node"/>.</param>
+let private occurrenceRange (target: RenameTarget) (node: FplGenericNode) (text: string) : Range option =
+    match target with
+    | Symbol declaration when obj.ReferenceEquals(node, declaration) -> declaredSymbolRange declaration text
+    | _ -> identifierRange node text
+
+/// <summary>
 /// Returns the file path and the range of the identifier at the cursor, as shown by <c>textDocument/prepareRename</c>.
 /// </summary>
 /// <param name="sourceTextOf">Returns the source text that the symbol table was built from for a file path.</param>
@@ -259,44 +421,27 @@ let private identifierRange (node: FplGenericNode) (text: string) : Range option
 let prepareRenameAt (sourceTextOf: string -> string) (cursorNode: FplGenericNode) : Result<string * Range, string> =
     match declarationOf cursorNode with
     | Result.Error message -> Result.Error message
-    | Result.Ok _ ->
-        let ownRange =
-            if cursorNode.FplId = "" then
-                None
-            else
-                identifierRange cursorNode (sourceTextOf cursorNode.FilePath)
-        match ownRange with
-        | Some range -> Result.Ok(cursorNode.FilePath, range)
-        | None ->
-            let target = cursorTargetNode cursorNode
-            match identifierRange target (sourceTextOf target.FilePath) with
-            | Some range -> Result.Ok(target.FilePath, range)
+    | Result.Ok target ->
+        match target with
+        | Symbol _ ->
+            // the cursor sits on a symbol usage or on the declaration's own symbol token; cursorNode.FplId
+            // is the symbol text in both cases, located as a whole word like any other occurrence
+            match identifierRange cursorNode (sourceTextOf cursorNode.FilePath) with
+            | Some range -> Result.Ok(cursorNode.FilePath, range)
             | None -> Result.Error "The identifier range cannot be determined."
-
-/// <summary>
-/// Returns true if the node is a reference to the symbolic notation (infix, prefix, postfix or plain
-/// symbol) of a definition, as opposed to a reference to its PascalCase identifier.
-/// </summary>
-/// <param name="node">Candidate reference node that resolves to <paramref name="declaration"/>.</param>
-/// <param name="declaration">Declaration that <paramref name="node"/> refers to.</param>
-/// <returns>
-/// <c>true</c> if the node's own identifier is the operator's declared symbol rather than the
-/// declaration's PascalCase identifier; otherwise <c>false</c>.
-/// </returns>
-/// <remarks>
-/// A definition such as <c>def pred Impl(...) infix "⇒" 0</c> can be used either by its PascalCase
-/// identifier (<c>Impl(f, g)</c>) or by its declared symbol (<c>f ⇒ g</c>). Both usages set
-/// <c>RefersTo</c> to the same declaration (see <c>checkSIG01Diagnostics</c>), so <c>findReferenceNodes</c>
-/// reports both for either usage. Renaming the PascalCase identifier must only touch the identifier
-/// usages; the symbol usages are a separate notational occurrence (see <c>declarationOf</c>).
-/// </remarks>
-let private isSymbolicNotationOccurrence (node: FplGenericNode) (declaration: FplGenericNode) : bool =
-    match declaration.ExpressionType with
-    | FixType.Infix _
-    | FixType.Prefix _
-    | FixType.Postfix _
-    | FixType.Symbol _ -> node.FplId <> "" && node.FplId <> declaration.FplId
-    | _ -> false
+        | Identifier _ ->
+            let ownRange =
+                if cursorNode.FplId = "" then
+                    None
+                else
+                    identifierRange cursorNode (sourceTextOf cursorNode.FilePath)
+            match ownRange with
+            | Some range -> Result.Ok(cursorNode.FilePath, range)
+            | None ->
+                let target = cursorTargetNode cursorNode
+                match identifierRange target (sourceTextOf target.FilePath) with
+                | Some range -> Result.Ok(target.FilePath, range)
+                | None -> Result.Error "The identifier range cannot be determined."
 
 /// <summary>
 /// Computes the edits that rename the declaration under the cursor and all nodes that refer to it.
@@ -317,8 +462,9 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
     : Result<(string * Range * string) list, string> =
     match declarationOf cursorNode with
     | Result.Error message -> Result.Error message
-    | Result.Ok declaration ->
-        match validateNewName declaration newName nodes with
+    | Result.Ok target ->
+        let declaration = declarationOfTarget target
+        match validateRenameTarget target newName nodes with
         | Result.Error message -> Result.Error message
         | Result.Ok() ->
             let texts = Dictionary<string, string>()
@@ -334,15 +480,19 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
                 findReferenceNodes cursorNode nodes
                 |> List.filter (fun node -> node.FplId <> "")
                 |> List.filter (fun node ->
-                    // When the cursor started on the declaration's PascalCase identifier (not on its
-                    // symbol), exclude symbolic-notation occurrences of the same declaration; they are
-                    // renamed separately, through the symbol itself.
-                    cursorNode.FplId <> declaration.FplId
-                    || not (isSymbolicNotationOccurrence node declaration))
+                    match target with
+                    | Identifier _ ->
+                        // exclude symbolic-notation occurrences of the same declaration; they are
+                        // renamed separately, through the symbol itself
+                        not (isSymbolicNotationOccurrence node declaration)
+                    | Symbol _ ->
+                        // keep only the declaration itself (for its symbol declaration site) and the
+                        // symbolic-notation occurrences; identifier usages are a separate occurrence kind
+                        obj.ReferenceEquals(node, declaration) || isSymbolicNotationOccurrence node declaration)
 
             let located =
                 references
-                |> List.map (fun node -> node, identifierRange node (readText node.FilePath))
+                |> List.map (fun node -> node, occurrenceRange target node (readText node.FilePath))
 
             match located |> List.tryFind (fun (_, range) -> range.IsNone) with
             | Some(node, _) ->
@@ -354,6 +504,3 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
                     |> List.distinctBy (fun (path, r, _) ->
                         path, r.Start.Line, r.Start.Character, r.End.Line, r.End.Character)
                 Result.Ok edits
-
-
-
