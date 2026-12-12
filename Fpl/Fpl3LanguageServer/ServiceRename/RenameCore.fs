@@ -200,7 +200,7 @@ let private validateNewSymbol (declaration: FplGenericNode) (newSymbol: string) 
 /// Checks the identifier form, then the keyword set, then the scope of the declaration. The scope check ignores
 /// the declaration itself, so renaming a node to its current name is allowed.
 /// </remarks>
-let validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<FplGenericNode>)=
+let private validateNewName (declaration: FplGenericNode) (newName: string) (nodes:seq<FplGenericNode>)=
     let prefix = $"`{newName}` is not a valid identifier for {declaration.Name} `{declaration.FplId}`; "
     let reasonScope (collision:FplGenericNode) = $"name already exists for {qualifiedNameSimple collision}{collision.StartPos}."
     let reasonKeyword name = $"`{name}` is a keyword."
@@ -504,3 +504,21 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
                     |> List.distinctBy (fun (path, r, _) ->
                         path, r.Start.Line, r.Start.Character, r.End.Line, r.End.Character)
                 Result.Ok edits
+
+/// <summary>
+/// Validates a proposed name or symbol for the declaration that the cursor node resolves to, choosing
+/// the name rules or the symbol alphabet/collision rules depending on whether the cursor
+/// sits on the name or on a user-defined symbolic notation.
+/// </summary>
+/// <param name="cursorNode">Innermost symbol-table node containing the cursor.</param>
+/// <param name="newName">The proposed new name or symbol.</param>
+/// <param name="nodes">All flattened symbol-table nodes of the current evaluation, across all files.</param>
+/// <returns><c>Result.Ok ()</c> if the new name/symbol is valid; otherwise <c>Result.Error</c> with the reason.</returns>
+/// <remarks>
+/// This performs the same validation that <c>renameEdits</c> runs before computing edits; it is exposed
+/// separately so that validation can be unit-tested without requiring a full rename and its edit computation.
+/// </remarks>
+let validateRename (cursorNode: FplGenericNode) (newName: string) (nodes: seq<FplGenericNode>) : Result<unit, string> =
+    match declarationOf cursorNode with
+    | Result.Error message -> Result.Error message
+    | Result.Ok target -> validateRenameTarget target newName nodes

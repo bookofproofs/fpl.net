@@ -570,15 +570,27 @@ type TestRename() =
     [<DataRow("23_2e", "x[i,j]:=x[j,i]", 8, "Ren$1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
     [<DataRow("23_2f", "x[i,j]:=x[j,i]", 8, "xor", 2, false, "is a keyword")>]
     [<DataRow("23_2g", "x[i,j]:=x[j,i]", 8, "x", 2, true, "")>] // same 
+    [<DataRow("24",  """infix "=>" 1""", 8, "⇒", 2, true, "")>]
+    [<DataRow("24a", """infix "=>" 1""", 8, "i", 2, false, "must only use characters from LiteralValidInfixSymbols")>]
+    [<DataRow("24b", """infix "=>" 1""", 8, "", 2, false, "must only use characters from LiteralValidInfixSymbols")>]
+    [<DataRow("24c", """infix "=>" 1""", 8, "6", 2, false, "must only use characters from LiteralValidInfixSymbols")>]
+    [<DataRow("24d", """infix "=>" 1""", 8, "A1", 2, false, "must only use characters from LiteralValidInfixSymbols")>]
+    [<DataRow("24e", """infix "=>" 1""", 8, "Ren$1", 2, false, "must only use characters from LiteralValidInfixSymbols")>]
+    [<DataRow("24f", """infix "=>" 1""", 8, "xor", 2, false, "must only use characters from LiteralValidInfixSymbols")>]
+    [<DataRow("24g", """infix "=>" 1""", 8, "=>", 2, true, "")>] // same
+
+
+    //[<DataRow("I01a", "x => y", 2, "⇒", 3, 2)>]
+    //[<DataRow("I01b", "y => z", 3, "⇒", 3, 2)>]
 
     [<TestMethod>]
-    member _.TestValidateNewName(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =
+    member _.TestValidateRename(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =
 
         let (cursorLine, cursorColumn, cursorNode) = assertPrepareWorked cursorAnchor cursorOffset where
 
         Assert.IsTrue(cursorNode.IsSome, $"No node found at {cursorLine}:{cursorColumn} at code #{where}.")
-        let validated = validateNewName cursorNode.Value newName heap.SymbolTable.Nodes
-   
+        let validated = validateRename cursorNode.Value newName heap.SymbolTable.Nodes
+
         match isValid, validated with 
         | true, Result.Error error ->
             Assert.Fail($"Failed - produced error for a valid rename to '{newName}' at '{cursorAnchor}'{Environment.NewLine}{error}")
