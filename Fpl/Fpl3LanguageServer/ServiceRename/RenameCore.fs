@@ -17,6 +17,7 @@ open Fpl2Interpreter.BasicTypes
 open Fpl2Interpreter.Helpers.Checks
 open Fpl2Interpreter.SymbolTable.Storage.Util
 open Fpl2Interpreter.SymbolTable.Types2.Variables
+open Fpl2Interpreter.SymbolTable.Types4.Proofs
 open Fpl2Interpreter.SymbolTable.GoToDefinition
 
 /// <summary>
@@ -96,10 +97,15 @@ let private declarationOfTarget (target: RenameTarget) : FplGenericNode =
 /// <c>Result.Ok</c> with the rename target, or <c>Result.Error</c> with a message for the client.
 /// </returns>
 /// <remarks>
-/// Variables, proofs and corollaries are their own declarations. Every other node uses <c>resolveDeclaration</c>
-/// on its cursor target. An unresolved reference, an intrinsic (built-in) symbol and a node without an identifier
-/// are rejected. If the declaration carries a user-defined symbolic notation and the cursor's own identifier is
-/// that symbol rather than the declaration's PascalCase identifier, the target is <c>Symbol</c>.
+/// Variables, proofs and corollaries are their own declarations. Justification items by reference or by
+/// proof argument are also their own declarations here: <c>resolveDeclaration</c> dereferences them through
+/// <c>RefersTo</c> for go-to-definition and find-references, but the rename validation and grammar rules
+/// for these two kinds (see <c>validateNewName</c>'s <c>PrimJIByProofArgument</c> and <c>PrimJIByRefArgument</c>
+/// branches) apply to the justification item's own identifier, not to the argument it points to.
+/// Every other node uses <c>resolveDeclaration</c> on its cursor target. An unresolved reference, an
+/// intrinsic (built-in) symbol and a node without an identifier are rejected. If the declaration carries a
+/// user-defined symbolic notation and the cursor's own identifier is that symbol rather than the
+/// declaration's PascalCase identifier, the target is <c>Symbol</c>.
 /// </remarks>
 let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, string> =
     let target = cursorTargetNode cursorNode
@@ -107,6 +113,8 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, st
         match target with
         | :? FplGenericVariable -> Some target
         | _ when isProofOrCorollary target -> Some target
+        | :? FplJustificationItemByRefArgument
+        | :? FplJustificationItemByProofArgument -> Some target
         | _ -> resolveDeclaration target
     match declaration with
     | None -> Result.Error "The identifier under the cursor does not resolve to a declaration."
