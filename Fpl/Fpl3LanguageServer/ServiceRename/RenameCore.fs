@@ -17,6 +17,7 @@ open Fpl2Interpreter.BasicTypes
 open Fpl2Interpreter.Helpers.Checks
 open Fpl2Interpreter.SymbolTable.Storage.Util
 open Fpl2Interpreter.SymbolTable.Types2.Variables
+open Fpl2Interpreter.SymbolTable.Types3.Extensions
 open Fpl2Interpreter.SymbolTable.Types4.Proofs
 open Fpl2Interpreter.SymbolTable.GoToDefinition
 
@@ -115,6 +116,7 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, st
         | _ when isProofOrCorollary target -> Some target
         | :? FplJustificationItemByRefArgument
         | :? FplJustificationItemByProofArgument -> Some target
+        | :? FplExtensionObj -> Some target
         | _ -> resolveDeclaration target
     match declaration with
     | None -> Result.Error "The identifier under the cursor does not resolve to a declaration."
@@ -213,12 +215,12 @@ let private validateNewName (declaration: FplGenericNode) (newName: string) (nod
     let reasonScope (collision:FplGenericNode) = $"name already exists for {qualifiedNameSimple collision}{collision.StartPos}."
     let reasonKeyword name = $"`{name}` is a keyword."
     let reasonPattern pattern patternDescr = $"must match pattern `{pattern}` ({patternDescr})."
-    let reasonExtension (ref:FplGenericNode) =
-        match ref.RefersTo with 
+    let reasonExtension (ext:FplGenericNode) =
+        match ext.RefersTo with 
         | Some ext ->
-            $"cannot rename `@{ref.FplId}` because it is a symbolic expression of {qualifiedNameSimple ext}{ext.StartPos}"
+            $"cannot rename `@{declaration.FplId}` because it is a symbolic expression of {qualifiedNameSimple ext}{ext.StartPos}"
         | _ ->
-            $"cannot rename `@{ref.FplId}` because it is a symbolic expression of some undefined extension"
+            $"cannot rename `@{declaration.FplId}` because it is a symbolic expression of some undefined extension"
 
     let collidesForScopeOfUltimateNode (name:string) =
         match declaration.UltimateBlockNode with
@@ -233,9 +235,9 @@ let private validateNewName (declaration: FplGenericNode) (newName: string) (nod
         | Some next -> next.Scope |> Seq.map (fun kvp -> kvp.Value) |> Seq.tryFind (fun kvp -> kvp.FplId = name) 
         | None -> None
 
-    match declaration.RefersTo with
-    | Some ref when ref.Name = PrimExtensionObj ->
-        Result.Error (reasonExtension ref)
+    match declaration with
+    | _ when declaration.Name = PrimExtensionObj ->
+        Result.Error (reasonExtension declaration)
     | _ when declaration.FplId = newName ->
         Result.Ok()
     | _ when keyWordSet.Contains newName ->

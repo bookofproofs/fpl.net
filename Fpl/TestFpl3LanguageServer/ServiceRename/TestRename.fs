@@ -63,7 +63,7 @@ type TestRename() =
     [<DataRow("04", "6 |-", 0, "Renamed", 2, 1)>]
     [<DataRow("04a", "6.", 0, "Renamed", 2, 1)>]
     [<DataRow("05", "4. byax A1 |-", 0, "Renamed", 3, 1)>]
-    [<DataRow("05a", "T1$1:4", 0, "Renamed", 3, 1)>]
+    [<DataRow("05a", "T1$1:4", 0, "T1$1:Renamed", 3, 1)>]
     // find references to arguments that have no justifications
     [<DataRow("06", "1,2, byinf ModusPonens |-", 0, "Renamed", 3, 1)>]
     [<DataRow("06a", "1:", 0, "Renamed", 3, 1)>]
@@ -101,7 +101,7 @@ type TestRename() =
     [<DataRow("Pp02a", "x.PropF()", 2, "Renamed", 2, 2)>]
     // group 10: extensions
     [<DataRow("Ext01", "ext Digits", 4, "Renamed", 2, 2)>]
-    [<DataRow("Ext01a", "@1}", 0, "Renamed", 2, 2)>]
+    [<DataRow("Ext01a", "@1}", 0, "3", 2, 2)>]
     // group 11: array type occurrences
     [<DataRow("Arr01", "cl ArrCl", 3, "Renamed", 3, 2)>]
     [<DataRow("Arr01a", "*ind[ArrCl]", 5,  "Renamed", 3, 2)>]
