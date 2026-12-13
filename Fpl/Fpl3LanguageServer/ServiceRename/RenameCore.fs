@@ -48,26 +48,6 @@ let private hasUserDefinedSymbol (declaration: FplGenericNode) : bool =
     | _ -> false
 
 /// <summary>
-/// Returns true if the node's own identifier is the declaration's user-defined symbolic notation rather
-/// than its PascalCase identifier.
-/// </summary>
-/// <param name="node">Candidate reference node that resolves to <paramref name="declaration"/>.</param>
-/// <param name="declaration">Declaration that <paramref name="node"/> refers to.</param>
-/// <returns>
-/// <c>true</c> if the node's own identifier is the operator's declared symbol rather than the
-/// declaration's PascalCase identifier; otherwise <c>false</c>.
-/// </returns>
-/// <remarks>
-/// A definition such as <c>def pred Impl(...) infix "⇒" 0</c> can be used either by its PascalCase
-/// identifier (<c>Impl(f, g)</c>) or by its declared symbol (<c>f ⇒ g</c>). Both usages set
-/// <c>RefersTo</c> to the same declaration (see <c>checkSIG01Diagnostics</c>), so <c>findReferenceNodes</c>
-/// reports both for either usage. A rename of the PascalCase identifier must only touch the identifier
-/// usages, and a rename of the symbol must only touch the symbol usages and its declaration site.
-/// </remarks>
-let private isSymbolicNotationOccurrence (node: FplGenericNode) (declaration: FplGenericNode) : bool =
-    hasUserDefinedSymbol declaration && node.FplId <> "" && node.FplId <> declaration.FplId
-
-/// <summary>
 /// Distinguishes which occurrence kind the cursor landed on, for declarations that carry a
 /// user-defined symbolic notation in addition to their PascalCase identifier.
 /// </summary>
@@ -125,7 +105,7 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, st
         // the cursor's own node (before unwrapping RefersTo) carries the clicked identifier;
         // cursorNode.FplId can be empty for nodes without their own identifier (e.g. justifications),
         // in which case the occurrence kind defaults to Identifier.
-        if isSymbolicNotationOccurrence cursorNode declaration then
+        if hasUserDefinedSymbol declaration then
             Result.Ok(Symbol declaration)
         else
             Result.Ok(Identifier declaration)
@@ -143,13 +123,19 @@ let private matchesGrammar (pattern: string) (name: string) : bool =
     name <> "" && Regex.IsMatch(name, $"^{pattern}$", RegexOptions.CultureInvariant)
 
 /// <summary>
-/// Returns true if every character of <paramref name="symbol"/> belongs to <paramref name="validChars"/>.
+/// Checks for the rename service if <paramref name="symbol"/> matches <paramref name="validChars"/> depending on <paramref name="singleChar"/> flag, matching the grammar so that only syntactically correct symbolic renames are possible.
 /// </summary>
 /// <param name="validChars">The set of characters the fixity kind allows (e.g. <c>LiteralValidInfixSymbols</c>).</param>
 /// <param name="symbol">Proposed new symbol.</param>
-/// <returns><c>true</c> if <paramref name="symbol"/> is non-empty and only uses characters of <paramref name="validChars"/>.</returns>
-let private matchesSymbolAlphabet (validChars: string) (symbol: string) : bool =
-    symbol <> "" && symbol |> Seq.forall validChars.Contains
+/// <returns>
+/// If <paramref name="singleChar"/> is true, returns true if <paramref name="symbol"/> is a single character and is contained in <paramref name="validChars"/>.
+/// If <paramref name="singleChar"/> is false, returns true if every character of <paramref name="symbol"/> belongs to <paramref name="validChars"/>.
+/// </returns>
+let private matchesSymbolAlphabet (validChars: string) (symbol: string) (singleChar: bool) =
+    if singleChar then
+        symbol <> "" && (validChars.Contains symbol)
+    else
+        symbol <> "" && symbol |> Seq.forall validChars.Contains
 
 /// <summary>
 /// Validates a proposed new symbol for a declaration with a user-defined symbolic notation.
@@ -165,7 +151,11 @@ let private matchesSymbolAlphabet (validChars: string) (symbol: string) : bool =
 let private validateNewSymbol (declaration: FplGenericNode) (newSymbol: string) (nodes: seq<FplGenericNode>) =
     let prefix = $"`{newSymbol}` is not a valid {declaration.ExpressionType.Type} for {declaration.Name} `{declaration.FplId}`; "
     let currentSymbol = declaration.ExpressionType.GetUserDefinedLiteral declaration.FplId
-    let reasonAlphabet validCharsDescr = $"must only use characters from {validCharsDescr}."
+    let reasonAlphabet validCharsDescr singleChar =
+        if singleChar then
+            $"must use exactly one character from the alphabet `{validCharsDescr}`."
+        else
+            $"must use characters from alphabet `{validCharsDescr}`."
     let reasonCollision (collision: FplGenericNode) =
         $"the same symbol already exists for {qualifiedNameSimple collision}{collision.StartPos}."
 
@@ -187,14 +177,14 @@ let private validateNewSymbol (declaration: FplGenericNode) (newSymbol: string) 
         Result.Ok()
     else
         match declaration.ExpressionType with
-        | FixType.Infix _ when not (matchesSymbolAlphabet LiteralValidInfixSymbols newSymbol) ->
-            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidInfixSymbols)}"
-        | FixType.Prefix _ when not (matchesSymbolAlphabet LiteralValidPrefixSymbols newSymbol) ->
-            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidPrefixSymbols)}"
-        | FixType.Postfix _ when not (matchesSymbolAlphabet LiteralValidPostfixSymbols newSymbol) ->
-            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidPostfixSymbols)}"
-        | FixType.Symbol _ when not (matchesSymbolAlphabet LiteralValidObjectSymbols newSymbol) ->
-            Result.Error $"{prefix}{reasonAlphabet (nameof LiteralValidObjectSymbols)}"
+        | FixType.Infix _ when not (matchesSymbolAlphabet LiteralValidInfixSymbols newSymbol false) ->
+            Result.Error $"{prefix}{reasonAlphabet LiteralValidInfixSymbols false}"
+        | FixType.Prefix _ when not (matchesSymbolAlphabet LiteralValidPrefixSymbols newSymbol true) ->
+            Result.Error $"{prefix}{reasonAlphabet LiteralValidPrefixSymbols true}"
+        | FixType.Postfix _ when not (matchesSymbolAlphabet LiteralValidPostfixSymbols newSymbol true) ->
+            Result.Error $"{prefix}{reasonAlphabet LiteralValidPostfixSymbols true}"
+        | FixType.Symbol _ when not (matchesSymbolAlphabet LiteralValidObjectSymbols newSymbol false) ->
+            Result.Error $"{prefix}{reasonAlphabet LiteralValidObjectSymbols true}"
         | _ ->
             match collidesWith () with
             | Some collision -> Result.Error $"{prefix}{reasonCollision collision}"
@@ -494,11 +484,11 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
                     | Identifier _ ->
                         // exclude symbolic-notation occurrences of the same declaration; they are
                         // renamed separately, through the symbol itself
-                        not (isSymbolicNotationOccurrence node declaration)
+                        not (hasUserDefinedSymbol declaration)
                     | Symbol _ ->
                         // keep only the declaration itself (for its symbol declaration site) and the
                         // symbolic-notation occurrences; identifier usages are a separate occurrence kind
-                        obj.ReferenceEquals(node, declaration) || isSymbolicNotationOccurrence node declaration)
+                        obj.ReferenceEquals(node, declaration) || hasUserDefinedSymbol declaration)
 
             let located =
                 references
