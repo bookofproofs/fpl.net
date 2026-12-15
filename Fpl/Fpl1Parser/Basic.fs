@@ -199,11 +199,11 @@ let infixMathSymbols : Parser<string,unit> =
     <?> "<infix symbol>"
 
 /// <summary>
-/// Parser that recognizes a single object math symbol and returns it as a string.
+/// Parser that recognizes numeric-like object math symbols and returns them as a string.
 /// </summary>
 let objectMathSymbols : Parser<string,unit> =
-    satisfy (fun c -> LiteralValidPostfixSymbols.Contains(c))
-    |>> string
+    many1Satisfy (fun c -> LiteralValidObjectSymbols.Contains(c))
+
 
 // ============================================================================
 // Literals and base atoms

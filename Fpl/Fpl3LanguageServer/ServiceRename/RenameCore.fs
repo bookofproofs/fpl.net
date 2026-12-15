@@ -184,7 +184,7 @@ let private validateNewSymbol (declaration: FplGenericNode) (newSymbol: string) 
         | FixType.Postfix _ when not (matchesSymbolAlphabet LiteralValidPostfixSymbols newSymbol true) ->
             Result.Error $"{prefix}{reasonAlphabet LiteralValidPostfixSymbols true}"
         | FixType.Symbol _ when not (matchesSymbolAlphabet LiteralValidObjectSymbols newSymbol false) ->
-            Result.Error $"{prefix}{reasonAlphabet LiteralValidObjectSymbols true}"
+            Result.Error $"{prefix}{reasonAlphabet LiteralValidObjectSymbols false}"
         | _ ->
             match collidesWith () with
             | Some collision -> Result.Error $"{prefix}{reasonCollision collision}"
