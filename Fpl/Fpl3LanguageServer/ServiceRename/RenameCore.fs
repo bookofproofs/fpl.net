@@ -70,10 +70,27 @@ let private declarationOfTarget (target: RenameTarget) : FplGenericNode =
     | Symbol declaration -> declaration
 
 /// <summary>
+/// Returns true if the cursor position lies inside the declaration's declared symbol token span,
+/// as captured by the parser (e.g. the <c>"⇒"</c> in <c>infix "⇒" 0</c>).
+/// </summary>
+/// <param name="declaration">Declaration whose symbol declaration site is tested.</param>
+/// <param name="line">1-based cursor line.</param>
+/// <param name="column">1-based cursor column.</param>
+/// <returns><c>true</c> if the declaration has a symbolic notation and the cursor lies inside its token span.</returns>
+let private isCursorOnDeclaredSymbol (declaration: FplGenericNode) (line: int64) (column: int64) : bool =
+    match declaration.ExpressionType.SymbolPositions with
+    | Some(startPos, endPos) ->
+        (startPos.Line, startPos.Column) <= (line, column) && (line, column) <= (endPos.Line, endPos.Column)
+    | None -> false
+
+/// <summary>
 /// Resolves the declaration that a cursor node refers to, together with the occurrence kind the cursor
 /// landed on (its PascalCase identifier or its user-defined symbolic notation).
 /// </summary>
 /// <param name="cursorNode">Innermost symbol-table node containing the cursor.</param>
+/// <param name="cursorLine">1-based cursor line, used to disambiguate a click on the declaration's own
+/// symbol token from a click on its PascalCase identifier, because both share the same node.</param>
+/// <param name="cursorColumn">1-based cursor column, see <paramref name="cursorLine"/>.</param>
 /// <returns>
 /// <c>Result.Ok</c> with the rename target, or <c>Result.Error</c> with a message for the client.
 /// </returns>
@@ -84,11 +101,17 @@ let private declarationOfTarget (target: RenameTarget) : FplGenericNode =
 /// for these two kinds (see <c>validateNewName</c>'s <c>PrimJIByProofArgument</c> and <c>PrimJIByRefArgument</c>
 /// branches) apply to the justification item's own identifier, not to the argument it points to.
 /// Every other node uses <c>resolveDeclaration</c> on its cursor target. An unresolved reference, an
-/// intrinsic (built-in) symbol and a node without an identifier are rejected. If the declaration carries a
-/// user-defined symbolic notation and the cursor's own identifier is that symbol rather than the
-/// declaration's PascalCase identifier, the target is <c>Symbol</c>.
+/// intrinsic (built-in) symbol and a node without an identifier are rejected.
+/// A declaration's symbolic notation (infix/prefix/postfix/plain symbol) is not a separate node: the parser
+/// mutates the declaration's own <c>ExpressionType</c> in place (see <c>evalExtendSymbols</c>), so a cursor on
+/// the declaration site resolves to the exact same node object whether it was placed on the PascalCase
+/// identifier or on the quoted symbol. The occurrence kind for that case is therefore decided by comparing
+/// the cursor's own position against <c>ExpressionType.SymbolPositions</c>, the exact span the parser captured
+/// for the quoted symbol token. For every other node (a usage, which is a distinct reference node whose own
+/// <c>FplId</c> already is either the identifier or the symbol text), the occurrence kind follows directly
+/// from whether the declaration has a symbolic notation at all.
 /// </remarks>
-let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, string> =
+let private declarationOf (cursorNode: FplGenericNode) (cursorLine: int64) (cursorColumn: int64) : Result<RenameTarget, string> =
     let target = cursorTargetNode cursorNode
     let declaration =
         match target with
@@ -102,13 +125,20 @@ let private declarationOf (cursorNode: FplGenericNode) : Result<RenameTarget, st
     | None -> Result.Error "The identifier under the cursor does not resolve to a declaration."
     | Some node when node.FplId = "" -> Result.Error "The node under the cursor has no identifier."
     | Some declaration ->
-        // the cursor's own node (before unwrapping RefersTo) carries the clicked identifier;
-        // cursorNode.FplId can be empty for nodes without their own identifier (e.g. justifications),
-        // in which case the occurrence kind defaults to Identifier.
-        if hasUserDefinedSymbol declaration then
-            Result.Ok(Symbol declaration)
-        else
+        if not (hasUserDefinedSymbol declaration) then
             Result.Ok(Identifier declaration)
+        elif obj.ReferenceEquals(cursorNode, declaration) then
+            // the declaration site: the identifier and the symbol share this single node, so the
+            // cursor's own position against the parser-captured symbol span is the only way to tell
+            // which text was clicked
+            if isCursorOnDeclaredSymbol declaration cursorLine cursorColumn then
+                Result.Ok(Symbol declaration)
+            else
+                Result.Ok(Identifier declaration)
+        else
+            // a usage: a distinct reference node whose own FplId already is either the identifier or
+            // the symbol text
+            Result.Ok(Symbol declaration)
 
 /// <summary>
 /// Returns true if the text matches the a whole pattern.
@@ -418,14 +448,19 @@ let private occurrenceRange (target: RenameTarget) (node: FplGenericNode) (text:
 /// The text must be the same text that the positions of the symbol table refer to. The language server passes the
 /// editor buffer, not the file on disk, because unsaved edits change the positions.
 /// </remarks>
-let prepareRenameAt (sourceTextOf: string -> string) (cursorNode: FplGenericNode) : Result<string * Range, string> =
-    match declarationOf cursorNode with
+let prepareRenameAt (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (cursorLine: int64) (cursorColumn: int64) : Result<string * Range, string> =
+    match declarationOf cursorNode cursorLine cursorColumn with
     | Result.Error message -> Result.Error message
     | Result.Ok target ->
         match target with
+        | Symbol declaration when obj.ReferenceEquals(cursorNode, declaration) ->
+            // the declaration site: cursorNode.FplId is still the PascalCase identifier, not the symbol,
+            // because both share the same node; locate the symbol via its parser-captured position instead
+            match declaredSymbolRange declaration (sourceTextOf declaration.FilePath) with
+            | Some range -> Result.Ok(declaration.FilePath, range)
+            | None -> Result.Error "The identifier range cannot be determined."
         | Symbol _ ->
-            // the cursor sits on a symbol usage or on the declaration's own symbol token; cursorNode.FplId
-            // is the symbol text in both cases, located as a whole word like any other occurrence
+            // a symbol usage: cursorNode.FplId is the symbol text, located as a whole word like any other occurrence
             match identifierRange cursorNode (sourceTextOf cursorNode.FilePath) with
             | Some range -> Result.Ok(cursorNode.FilePath, range)
             | None -> Result.Error "The identifier range cannot be determined."
@@ -448,6 +483,9 @@ let prepareRenameAt (sourceTextOf: string -> string) (cursorNode: FplGenericNode
 /// </summary>
 /// <param name="sourceTextOf">Returns the source text that the symbol table was built from for a file path.</param>
 /// <param name="cursorNode">Innermost symbol-table node containing the cursor.</param>
+/// <param name="cursorLine">1-based cursor line, used to disambiguate a click on the declaration's own
+/// symbol token from a click on its PascalCase identifier, because both share the same node.</param>
+/// <param name="cursorColumn">1-based cursor column, see <paramref name="cursorLine"/>.</param>
 /// <param name="nodes">All flattened symbol-table nodes of the current evaluation, across all files.</param>
 /// <param name="newName">The proposed new name.</param>
 /// <returns>
@@ -458,9 +496,9 @@ let prepareRenameAt (sourceTextOf: string -> string) (cursorNode: FplGenericNode
 /// Each file's text is read once per call. The rename is rejected if any identifier cannot be located, so a partial
 /// rename is never returned.
 /// </remarks>
-let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (nodes: seq<FplGenericNode>) (newName: string)
+let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (cursorLine: int64) (cursorColumn: int64) (nodes: seq<FplGenericNode>) (newName: string)
     : Result<(string * Range * string) list, string> =
-    match declarationOf cursorNode with
+    match declarationOf cursorNode cursorLine cursorColumn with
     | Result.Error message -> Result.Error message
     | Result.Ok target ->
         let declaration = declarationOfTarget target
@@ -518,7 +556,7 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (n
 /// This performs the same validation that <c>renameEdits</c> runs before computing edits; it is exposed
 /// separately so that validation can be unit-tested without requiring a full rename and its edit computation.
 /// </remarks>
-let validateRename (cursorNode: FplGenericNode) (newName: string) (nodes: seq<FplGenericNode>) : Result<unit, string> =
-    match declarationOf cursorNode with
+let validateRename (cursorNode: FplGenericNode) (cursorLine: int64) (cursorColumn: int64) (newName: string) (nodes: seq<FplGenericNode>) : Result<unit, string> =
+    match declarationOf cursorNode cursorLine cursorColumn with
     | Result.Error message -> Result.Error message
     | Result.Ok target -> validateRenameTarget target newName nodes

@@ -154,7 +154,7 @@ type RenameHandler(languageServer: ILanguageServer) =
                     return raise (RpcErrorException(0, null, "No identifier at the cursor position."))
                 | Some cursorNode ->
                     logMsg languageServer $"{cursorNode.Name} '{cursorNode.FplId}'" $"{logName}prepareRename cursor node"
-                    match prepareRenameAt (sourceTextOf bufferManager) cursorNode with
+                    match prepareRenameAt (sourceTextOf bufferManager) cursorNode line column with
                     | Result.Error message ->
                         logMsg languageServer message $"{logName}prepareRename rejected"
                         return raise (RpcErrorException(0, null, message))
@@ -203,7 +203,7 @@ type RenameHandler(languageServer: ILanguageServer) =
                     return WorkspaceEdit()
                 | Some cursorNode ->
                     logMsg languageServer $"{cursorNode.Name} '{cursorNode.FplId}'" $"{logName}rename cursor node"
-                    match renameEdits (sourceTextOf bufferManager) cursorNode heap.SymbolTable.Nodes request.NewName with
+                    match renameEdits (sourceTextOf bufferManager) cursorNode line column heap.SymbolTable.Nodes request.NewName with
                     | Result.Error message ->
                         logMsg languageServer message $"{logName}rename rejected"
                         notifyRejection languageServer message

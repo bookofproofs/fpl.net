@@ -43,7 +43,7 @@ type TestRename() =
 
         Assert.IsTrue(cursorNode.IsSome, $"No node found at {cursorLine}:{cursorColumn} at code #{where}.")
 
-        match prepareRenameAt File.ReadAllText cursorNode.Value with
+        match prepareRenameAt File.ReadAllText cursorNode.Value cursorLine cursorColumn with
         | Result.Error message ->
             Assert.Fail($"prepareRename rejected '{cursorAnchor}' (case {no}): {message}")
         | Result.Ok(path, range) ->
@@ -121,7 +121,8 @@ type TestRename() =
     [<DataRow("PR01", "prop Pr", 5, "Renamed", 2, 1)>]
     [<DataRow("PR01a", "Le, Pr |-", 4, "Renamed", 2, 2)>]
     // infix operation
-    [<DataRow("I01", """infix "=>" 1""", 8, "⇒", 3, 2)>]
+    [<DataRow("I01x", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "⇒", 1, 2)>]
+    [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "⇒", 3, 2)>]
     [<DataRow("I01a", "x => y", 2, "⇒", 3, 2)>]
     [<DataRow("I01b", "y => z", 3, "⇒", 3, 2)>]
     // postfix operation
@@ -147,10 +148,10 @@ type TestRename() =
         // the identifier that the rename must replace, as reported by prepareRename, along with its
         // path and range so that we can identify the one edit that corresponds to the cursor itself.
         let cursorPath, cursorRange, oldName =
-            match prepareRenameAt File.ReadAllText cursorNode.Value with
+            match prepareRenameAt File.ReadAllText cursorNode.Value cursorLine cursorColumn with
             | Result.Ok(path, range) -> path, range, rangeText (File.ReadAllText path) range
             | Result.Error message -> failwith $"prepareRename rejected '{cursorAnchor}' (case {no}): {message}"
-        let myEdits = renameEdits File.ReadAllText cursorNode.Value heap.SymbolTable.Nodes newName
+        let myEdits = renameEdits File.ReadAllText cursorNode.Value cursorLine cursorColumn heap.SymbolTable.Nodes newName
         match myEdits with
         | Result.Error message ->
             Assert.Fail($"Rename to '{newName}' rejected (case {no}): {message}")
@@ -570,14 +571,22 @@ type TestRename() =
     [<DataRow("23_2e", "x[i,j]:=x[j,i]", 8, "Ren$1", 2, false, "must match pattern `[a-z][a-zA-Z0-9_]*`")>]
     [<DataRow("23_2f", "x[i,j]:=x[j,i]", 8, "xor", 2, false, "is a keyword")>]
     [<DataRow("23_2g", "x[i,j]:=x[j,i]", 8, "x", 2, true, "")>] // same 
-    [<DataRow("24",  """infix "=>" 1""", 8, "⇒", 2, true, "")>]
-    [<DataRow("24a", """infix "=>" 1""", 8, "i", 2, false, "must use characters from alphabet")>]
-    [<DataRow("24b", """infix "=>" 1""", 8, "", 2, false, "must use characters from alphabet")>]
-    [<DataRow("24c", """infix "=>" 1""", 8, "6", 2, false, "must use characters from alphabet")>]
-    [<DataRow("24d", """infix "=>" 1""", 8, "A1", 2, false, "must use characters from alphabet")>]
-    [<DataRow("24e", """infix "=>" 1""", 8, "Ren$1", 2, false, "must use characters from alphabet")>]
-    [<DataRow("24f", """infix "=>" 1""", 8, "xor", 2, false, "must use characters from alphabet")>]
-    [<DataRow("24g", """infix "=>" 1""", 8, "=>", 2, true, "")>] // same
+    [<DataRow("24x",  """def pred Inf(a, b: obj) infix "=>" 1""", 10, "Renamed", 2, true, "")>]
+    [<DataRow("24xa", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24xb", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24xc", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24xd", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("24xe", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24xf", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "xor", 2, false, "is a keyword")>]
+    [<DataRow("24xg", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "Inf", 2, true, "")>] // same
+    [<DataRow("24",  """def pred Inf(a, b: obj) infix "=>" 1""", 31, "⇒", 2, true, "")>]
+    [<DataRow("24a", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "i", 2, false, "must use characters from alphabet")>]
+    [<DataRow("24b", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "", 2, false, "must use characters from alphabet")>]
+    [<DataRow("24c", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "6", 2, false, "must use characters from alphabet")>]
+    [<DataRow("24d", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "A1", 2, false, "must use characters from alphabet")>]
+    [<DataRow("24e", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "Ren$1", 2, false, "must use characters from alphabet")>]
+    [<DataRow("24f", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "xor", 2, false, "must use characters from alphabet")>]
+    [<DataRow("24g", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "=>", 2, true, "")>] // same
     [<DataRow("24_1",  "x => y", 2, "⇒", 2, true, "")>]
     [<DataRow("24_1a", "x => y", 2, "i", 2, false, "must use characters from alphabet")>]
     [<DataRow("24_1b", "x => y", 2, "", 2, false, "must use characters from alphabet")>]
@@ -657,7 +666,7 @@ type TestRename() =
         let (cursorLine, cursorColumn, cursorNode) = assertPrepareWorked cursorAnchor cursorOffset where
 
         Assert.IsTrue(cursorNode.IsSome, $"No node found at {cursorLine}:{cursorColumn} at code #{where}.")
-        let validated = validateRename cursorNode.Value newName heap.SymbolTable.Nodes
+        let validated = validateRename cursorNode.Value cursorLine cursorColumn newName heap.SymbolTable.Nodes
 
         match isValid, validated with 
         | true, Result.Error error ->
