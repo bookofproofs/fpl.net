@@ -38,6 +38,8 @@ type TestDiverse () =
     [<DataRow("26", """extension Digits x@/\d+/ -> D {return x} def pred T() {@abc}""")>]
     [<DataRow("27", """extension Alpha x@/[a-z]+/ -> A {return x} def pred T() {@abc}""")>]
     [<DataRow("28", """extension Alpha x@/\d+/ -> obj {ret x} def pred T() {dec a:obj a:=@1; true}""")>]
+    [<DataRow("29", """def cl Cl2 symbol "∅" def pred Cl2Test() { ∅ = ∅ }""")>]
+    [<DataRow("30", """def cl Cl2 def pred Cl2Test() { Cl2 = Cl2 }""")>]
     [<TestMethod>]
     member this.TestDiverseSuccess (no:string, fplCode:string) =
         let result = fplParser fplCode

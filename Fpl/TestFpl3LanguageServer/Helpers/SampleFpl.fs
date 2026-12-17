@@ -180,16 +180,16 @@ let fplSecondCode = """
     def pred Cl1Test(x,y,z:Cl1)
 
     def cl Cl2 symbol "∅" 
-    def pred Cl2Test() { ∅ = ∅ }
+    def pred Cl2Test() { ∅ = ∅ } def pred Cl2Test2() { Cl2 = Cl2 }
 
     def pred Inf(a, b: obj) infix "=>" 1
-    def pred InfTest() { dec x,y,z:obj; x => y => z}
+    def pred InfTest() { dec x,y,z:obj; x => y => z} def pred InfTest2() { dec x,y,z:obj; Inf(x,Inf(y,z)) }
 
     def func Post(a: obj) -> obj postfix "'" 
-    def pred PostTest() { dec x:obj; x' }
+    def pred PostTest() { dec x:obj; x' } def pred PostTest2() { dec x:obj; Post(x) }
 
     def func Pref(a: obj) -> obj prefix "-" 
-    def pred PrefTest() { dec x:obj; -x }
+    def pred PrefTest() { dec x:obj; -x } def pred PrefTest2() { dec x:obj; Pref(x) }
 
     // group 9: properties (FplMandatoryPredicate and FplMandatoryFunctionalTerm)
     def cl PropCl {intr prty pred PropP() prty func PropF1()->obj }

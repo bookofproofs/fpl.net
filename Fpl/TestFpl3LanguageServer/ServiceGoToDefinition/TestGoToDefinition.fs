@@ -94,20 +94,24 @@ type TestGoToDefinitionSameFile () =
     [<DataRow("PR01a", "Le, Pr |-", 4, "prop Pr", 2)>]
 
     // infix operation
-    [<DataRow("I01", "pred Inf", 0, "pred Inf", 2)>]
+    [<DataRow("I01x", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "infix \"=", 2)>]
+    [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "pred Inf", 2)>]
     [<DataRow("I01a", "x => y", 2, "pred Inf", 2)>]
     [<DataRow("I01b", "y => z", 3, "pred Inf", 2)>]
 
     // postfix operation
-    [<DataRow("Pos01", "func Post", 0, "func Post", 2)>]
+    [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 38, "postfix \"", 2)>]
+    [<DataRow("Pos01", """def func Post(a: obj) -> obj postfix "'""", 9, "func Post", 2)>]
     [<DataRow("Pos01a", "x'", 1, "func Post", 2)>]
 
     // prefix operation
-    [<DataRow("Pre01", "func Pre", 0, "func Pref", 2)>]
+    [<DataRow("Pre01x", """def func Pref(a: obj) -> obj prefix "-""", 37, "prefix \"-", 2)>]
+    [<DataRow("Pre01", """def func Pref(a: obj) -> obj prefix "-""", 9, "func Pref", 2)>]
     [<DataRow("Pre01a", "-x", 0, "func Pref", 2)>]
 
     // symbol operation
-    [<DataRow("Sym01", "cl Cl2", 0, "cl Cl2", 2)>]
+    [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 19, "symbol", 2)>]
+    [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 7, "cl Cl2", 2)>]
     [<DataRow("Sym01a", "∅ = ∅", 0, "cl Cl2", 2)>]
     [<DataRow("Sym02a", "∅ = ∅", 4, "cl Cl2", 2)>]
 
