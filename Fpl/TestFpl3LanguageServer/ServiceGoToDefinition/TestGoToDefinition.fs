@@ -113,7 +113,9 @@ type TestGoToDefinitionSameFile () =
     [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 19, "symbol", 2)>]
     [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 7, "cl Cl2", 2)>]
     [<DataRow("Sym01a", "∅ = ∅", 0, "cl Cl2", 2)>]
-    [<DataRow("Sym02a", "∅ = ∅", 4, "cl Cl2", 2)>]
+    [<DataRow("Sym01b", "∅ = ∅", 4, "cl Cl2", 2)>]
+    [<DataRow("Sym02a", "Cl2 = Cl2", 0, "cl Cl2", 2)>]
+    [<DataRow("Sym02b", "Cl2 = Cl2", 7, "cl Cl2", 2)>]
 
     // group 14: is operator (the second argument is a type reference)
     [<DataRow("IS01", "cl IsCl", 3, "cl IsCl", 2)>]

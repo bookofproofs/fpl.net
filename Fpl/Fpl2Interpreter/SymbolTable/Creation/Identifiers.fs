@@ -136,6 +136,10 @@ let evalIdentifiers ast =
             | :? FplVariable -> 
                 fv.TypeId <- identifier
                 fv.RefersTo <- Some candidate
+            | :? FplReference ->
+                fv.StartPos <- pos1
+                fv.EndPos <- pos2
+                correctIds fv
             | _ -> correctIds fv
         | _ ->
             match fv with 

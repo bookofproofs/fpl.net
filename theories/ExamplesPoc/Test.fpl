@@ -1,16 +1,11 @@
-def pred Impl(f, g: pred) infix "⇒" 0
-{
-    impl(f,g)
-}
+    def cl Cl2 symbol "∅" 
+    def pred Cl2Test() { ∅ = ∅ } def pred Cl2Test2() { Cl2 = Cl2 }
 
-axiom AInfix
-{
-    dec f, g: pred;
-    f ⇒ (g ⇒ f)
-}
+    def pred Inf(a, b: obj) infix "=>" 1
+    def pred InfTest() { dec x,y,z:obj; x => y => z} def pred InfTest2() { dec x,y,z:obj; Inf(x,Inf(y,z)) }
 
-axiom AWithoutInfix
-{
-    dec f, g: pred;
-    Impl(f, Impl(g,f))
-}
+    def func Post(a: obj) -> obj postfix "'" 
+    def pred PostTest() { dec x:obj; x' } def pred PostTest2() { dec x:obj; Post(x) }
+
+    def func Pref(a: obj) -> obj prefix "-" 
+    def pred PrefTest() { dec x:obj; -x } def pred PrefTest2() { dec x:obj; Pref(x) }

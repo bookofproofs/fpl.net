@@ -68,7 +68,9 @@ type TestID010() =
     [<DataRow("MAP3", """def func T()->*ind[A] {intr}""", 1)>]
     [<DataRow("MAP3a", """def cl A def func T()->*ind[A] {intr}""", 0)>]
 
-
+    [<DataRow("27", "def cl Cl2 def pred Cl2Test() { Cl2 = Cl2 }", 0)>]
+    [<DataRow("28", """def pred Inf(a, b: obj) infix "=>" 1 def pred InfTest2() { dec x,y,z:obj; Inf(x,Inf(y,z)) }""", 0)>]
+    
     [<DataRow("99", "uses Fpl.Commons.Structures ", 0)>]
     [<TestMethod>]
     member this.TestID010(no:string, fplCode:string, expected) =

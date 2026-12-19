@@ -127,19 +127,19 @@ type TestFindReferences() =
 
     // postfix operation
     [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 38, "func Post", 2)>]
-    [<DataRow("Pos01", """def func Post(a: obj) -> obj postfix "'""", 9, "2~79~func Post(a:, 2~80~' }", 2)>]
-    [<DataRow("Pos01a", "x'", 1, "2~79~func Post(a:, 2~80~' }", 2)>]
+    [<DataRow("Pos01", """def func Post(a: obj) -> obj postfix "'""", 9, "2~79~func Post(a:, 2~80~' }, 2~80~Post(x) }", 2)>]
+    [<DataRow("Pos01a", "x'", 1, "2~79~func Post(a:, 2~80~' }, 2~80~Post(x) }", 2)>]
 
     // prefix operation
     [<DataRow("Pre01x", """def func Pref(a: obj) -> obj prefix "-""", 37, "func Pref", 2)>]
-    [<DataRow("Pre01", """def func Pref(a: obj) -> obj prefix "-""", 9, "2~82~func Pref(a:, 2~83~-x }", 2)>]
-    [<DataRow("Pre01a", "-x", 0, "2~82~func Pref(a:, 2~83~-x }", 2)>]
+    [<DataRow("Pre01", """def func Pref(a: obj) -> obj prefix "-""", 9, "2~82~func Pref(a:, 2~83~-x }, 2~83~Pref(x) }", 2)>]
+    [<DataRow("Pre01a", "-x", 0, "2~82~func Pref(a:, 2~83~-x }, 2~83~Pref(x) }", 2)>]
 
     // symbol operation
     [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 19, "cl Cl2", 2)>]
-    [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 7, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }", 2)>]
-    [<DataRow("Sym01a", "∅ = ∅", 0, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }", 2)>]
-    [<DataRow("Sym02a", "∅ = ∅", 4, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }", 2)>]
+    [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 7, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
+    [<DataRow("Sym01a", "∅ = ∅", 0, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
+    [<DataRow("Sym02a", "∅ = ∅", 4, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
 
     // group 14: is operator (the second argument is a type reference)
     [<DataRow("IS01", "cl IsCl", 3, "2~107~cl IsCl, 2~108~IsCl)}", 2)>]
