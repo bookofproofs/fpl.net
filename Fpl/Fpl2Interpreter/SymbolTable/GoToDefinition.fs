@@ -55,6 +55,8 @@ let resolveDeclaration (node: FplGenericNode) : FplGenericNode option =
         match node.Parent with
         | Some parent when not (parent :? FplRoot) -> Some parent
         | _ -> None
+    | :? FplReference as ref when ref.RefersTo.IsNone && ref.RefersToMismatch.IsSome ->
+        ref.RefersToMismatch
     | _ ->
         match node.RefersTo with
         | Some declaration -> Some declaration
@@ -123,10 +125,11 @@ let cursorTargetNode (cursorNode: FplGenericNode) : FplGenericNode =
         match cursorNode.Parent with
         | Some argument -> argument
         | None -> cursorNode
-    | :? FplReference ->
-        match cursorNode.RefersTo with
-        | Some ref -> ref
-        | None -> cursorNode
+    | :? FplReference as ref ->
+        match ref.RefersTo, ref.RefersToMismatch with
+        | Some r, _ -> r
+        | None, Some r -> r
+        | None, None -> cursorNode
     | _ -> cursorNode
 
 

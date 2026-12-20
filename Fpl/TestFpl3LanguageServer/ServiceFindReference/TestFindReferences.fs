@@ -124,22 +124,28 @@ type TestFindReferences() =
     [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
     [<DataRow("I01a", "x => y", 2, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
     [<DataRow("I01b", "y => z", 3, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
+    [<DataRow("I01c", "Inf(x,Inf(y,z))", 0, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
+    [<DataRow("I01d", "Inf(x,Inf(y,z))", 6, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
 
     // postfix operation
     [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 38, "2~79~func Post(a:, 2~80~' }, 2~80~Post(x) }", 2)>]
     [<DataRow("Pos01", """def func Post(a: obj) -> obj postfix "'""", 9, "2~79~func Post(a:, 2~80~' }, 2~80~Post(x) }", 2)>]
     [<DataRow("Pos01a", "x'", 1, "2~79~func Post(a:, 2~80~' }, 2~80~Post(x) }", 2)>]
+    [<DataRow("Pos01b", "Post(x)", 0, "2~79~func Post(a:, 2~80~' }, 2~80~Post(x) }", 2)>]
 
     // prefix operation
     [<DataRow("Pre01x", """def func Pref(a: obj) -> obj prefix "-""", 37, "2~82~func Pref(a:, 2~83~-x }, 2~83~Pref(x) }", 2)>]
     [<DataRow("Pre01", """def func Pref(a: obj) -> obj prefix "-""", 9, "2~82~func Pref(a:, 2~83~-x }, 2~83~Pref(x) }", 2)>]
     [<DataRow("Pre01a", "-x", 0, "2~82~func Pref(a:, 2~83~-x }, 2~83~Pref(x) }", 2)>]
+    [<DataRow("Pre01b", "Pref(x)", 0, "2~82~func Pref(a:, 2~83~-x }, 2~83~Pref(x) }", 2)>]
 
     // symbol operation
     [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 19, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
     [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 7, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
     [<DataRow("Sym01a", "∅ = ∅", 0, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
-    [<DataRow("Sym02a", "∅ = ∅", 4, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
+    [<DataRow("Sym01b", "∅ = ∅", 4, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
+    [<DataRow("Sym01c", "Cl2 = Cl2", 0, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
+    [<DataRow("Sym01d", "Cl2 = Cl2", 7, "2~73~cl Cl2, 2~74~∅ =, 2~74~∅ }, 2~74~Cl2 =, 2~74~Cl2 }", 2)>]
 
     // group 14: is operator (the second argument is a type reference)
     [<DataRow("IS01", "cl IsCl", 3, "2~107~cl IsCl, 2~108~IsCl)}", 2)>]
