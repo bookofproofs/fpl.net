@@ -368,8 +368,10 @@ let evalExpressions ast =
                         () // omit replacing node.RefersTo if it refers to FplParent and FplParent already refers to the matchedCandidate
                     | _ ->
                         node.RefersTo <- Some matchedCandidate
-                | _ -> ()
-
+                | _ -> 
+                    // still record identity for find-references purposes even when the signature check fails
+                    if candidates.Length > 0 then
+                        node.RefersToMismatch <- Some candidates.Head
             heap.Eval.PopEvalStack()
         | None, (:? IHasDotted as pDotted) when pDotted.DottedChild.IsSome -> 
             evalRef.Value fplIdentifierAst

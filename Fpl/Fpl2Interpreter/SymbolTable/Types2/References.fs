@@ -208,7 +208,8 @@ type FplGenericReference(positions: Positions, parent: FplGenericNode) =
 /// <param name="parent">Parent AST/symbol table node.</param>
 type FplReference(positions: Positions, parent: FplGenericNode) =
     inherit FplGenericReference(positions, parent)
-    let mutable _callCounter = 0 
+    let mutable _callCounter = 0
+    let mutable _refersToMismatch: FplGenericNode option = None 
 
     let mutable _dottedChild : FplGenericNode option = None
 
@@ -238,6 +239,13 @@ type FplReference(positions: Positions, parent: FplGenericNode) =
             base.SetValue fv
         | _ ->
             base.SetValue fv
+
+    /// <summary>Optional node storing the candidate that would otherwise be stored in RefersTo
+    /// if there was no mismatch of arguments.
+    /// </summary>
+    member this.RefersToMismatch 
+        with get () = _refersToMismatch
+        and set (value) = _refersToMismatch <- value
 
     /// <summary>
     /// Compute the type/head rendering for this reference according to requested signature form.

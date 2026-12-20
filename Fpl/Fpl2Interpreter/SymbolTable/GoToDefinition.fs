@@ -4,6 +4,7 @@
 module Fpl2Interpreter.SymbolTable.GoToDefinition
 
 open System.Collections.Generic
+open Fpl0Base.Primitives
 open Fpl2Interpreter.BasicTypes
 open Fpl2Interpreter.Helpers.Checks
 open Fpl2Interpreter.SymbolTable.Types2.References
@@ -216,7 +217,14 @@ let findReferenceNodes (cursorNode: FplGenericNode) (nodes: seq<FplGenericNode>)
                 | _ ->
                     match node.RefersTo with
                     | Some refersTo -> obj.ReferenceEquals(refersTo, declaration)
-                    | None -> false)
+                    | None when node.Name = PrimRefL ->
+                        let ref = node :?> FplReference
+                        match ref.RefersToMismatch with
+                        | Some refersTo -> obj.ReferenceEquals(refersTo, declaration)
+                        | None -> false
+                    | _ -> false
+            )
+            
             |> Seq.toList
         let referencing = referencingPre @ (typeOccurences |> Seq.toList)
 

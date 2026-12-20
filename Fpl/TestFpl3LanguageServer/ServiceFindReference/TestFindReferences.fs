@@ -121,9 +121,9 @@ type TestFindReferences() =
 
     // infix operation
     [<DataRow("I01x", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "pred Inf", 2)>]
-    [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}", 2)>]
-    [<DataRow("I01a", "x => y", 2, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}", 2)>]
-    [<DataRow("I01b", "y => z", 3, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}", 2)>]
+    [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
+    [<DataRow("I01a", "x => y", 2, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
+    [<DataRow("I01b", "y => z", 3, "2~76~pred Inf(a,, 2~77~=> y, 2~77~=> z}, 2~77~Inf(y,z)) }, 2~77~Inf(x,Inf(y,z)) }", 2)>]
 
     // postfix operation
     [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 38, "func Post", 2)>]
