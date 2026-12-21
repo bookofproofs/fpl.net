@@ -84,6 +84,20 @@ let private isCursorOnDeclaredSymbol (declaration: FplGenericNode) (line: int64)
     | None -> false
 
 /// <summary>
+/// Returns true if the occurrence node's own identifier text is the declaration's user-defined
+/// symbol, as opposed to its PascalCase identifier. A declaration with a user-defined symbol can
+/// still be used through its PascalCase identifier (for example <c>Inf(x, y)</c> as well as
+/// <c>x ⇒ y</c>), so this must be decided per occurrence, not per declaration.
+/// </summary>
+/// <param name="declaration">The declaration that defines the symbol.</param>
+/// <param name="node">Candidate occurrence node, distinct from the declaration itself.</param>
+/// <returns><c>true</c> if <paramref name="node"/>'s own <c>FplId</c> is the declared symbol text.</returns>
+let private isSymbolOccurrence (declaration: FplGenericNode) (node: FplGenericNode) : bool =
+    hasUserDefinedSymbol declaration
+    && node.FplId = declaration.ExpressionType.GetUserDefinedLiteral declaration.FplId
+    && node.FplId <> declaration.FplId
+
+/// <summary>
 /// Resolves the declaration that a cursor node refers to, together with the occurrence kind the cursor
 /// landed on (its PascalCase identifier or its user-defined symbolic notation).
 /// </summary>
@@ -136,9 +150,13 @@ let private declarationOf (cursorNode: FplGenericNode) (cursorLine: int64) (curs
             else
                 Result.Ok(Identifier declaration)
         else
-            // a usage: a distinct reference node whose own FplId already is either the identifier or
-            // the symbol text
-            Result.Ok(Symbol declaration)
+            // a usage: decide the occurrence kind from the node's own text, because a declaration
+            // with a user-defined symbol can still be used through its PascalCase identifier
+            // (e.g. Inf(x, y)) as well as through its symbol (e.g. x ⇒ y)
+            if isSymbolOccurrence declaration cursorNode then
+                Result.Ok(Symbol declaration)
+            else
+                Result.Ok(Identifier declaration)
 
 /// <summary>
 /// Returns true if the text matches the a whole pattern.
@@ -522,11 +540,11 @@ let renameEdits (sourceTextOf: string -> string) (cursorNode: FplGenericNode) (c
                     | Identifier _ ->
                         // exclude symbolic-notation occurrences of the same declaration; they are
                         // renamed separately, through the symbol itself
-                        not (hasUserDefinedSymbol declaration)
+                        obj.ReferenceEquals(node, declaration) || not (isSymbolOccurrence declaration node)
                     | Symbol _ ->
                         // keep only the declaration itself (for its symbol declaration site) and the
                         // symbolic-notation occurrences; identifier usages are a separate occurrence kind
-                        obj.ReferenceEquals(node, declaration) || hasUserDefinedSymbol declaration)
+                        obj.ReferenceEquals(node, declaration) || isSymbolOccurrence declaration node)
 
             let located =
                 references

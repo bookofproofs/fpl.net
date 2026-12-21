@@ -120,24 +120,35 @@ type TestRename() =
     // group 6: proposition
     [<DataRow("PR01", "prop Pr", 5, "Renamed", 2, 1)>]
     [<DataRow("PR01a", "Le, Pr |-", 4, "Renamed", 2, 2)>]
+
     // infix operation
     [<DataRow("I01x", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "⇒", 1, 2)>]
     [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "⇒", 3, 2)>]
     [<DataRow("I01a", "x => y", 2, "⇒", 3, 2)>]
     [<DataRow("I01b", "y => z", 3, "⇒", 3, 2)>]
+    [<DataRow("I01c", "Inf(x,Inf(y,z))", 0, "Renamed", 3, 2)>]
+    [<DataRow("I01d", "Inf(x,Inf(y,z))", 6, "Renamed", 3, 2)>]
+
     // postfix operation
     [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 9, "!", 2, 2)>]
     [<DataRow("Pos01", """def func Post(a: obj) -> obj postfix "'""", 38, "!", 2, 2)>]
     [<DataRow("Pos01a", "x'", 1, "!", 2, 2)>]
+    [<DataRow("Pos01b", "Post(x)", 0, "Renamed", 2, 2)>]
+
     // prefix operation
     [<DataRow("Pre01x", """def func Pref(a: obj) -> obj prefix "-""", 9, "~", 2, 2)>]
     [<DataRow("Pre01", """def func Pref(a: obj) -> obj prefix "-""", 37, "~", 2, 2)>]
     [<DataRow("Pre01a", "-x", 0, "~", 2, 2)>]
+    [<DataRow("Pre01b", "Pref(x)", 0, "Renamed", 2, 2)>]
+
     // symbol operation
     [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 7, "∠", 3, 2)>]
     [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 19, "∠", 3, 2)>]
     [<DataRow("Sym01a", "∅ = ∅", 0, "∠", 3, 2)>]
-    [<DataRow("Sym02a", "∅ = ∅", 4, "∠", 3, 2)>]
+    [<DataRow("Sym01b", "∅ = ∅", 4, "∠", 3, 2)>]
+    [<DataRow("Sym01c", "Cl2 = Cl2", 0, "Renamed", 3, 2)>]
+    [<DataRow("Sym01d", "Cl2 = Cl2", 7, "Renamed", 3, 2)>]
+
     // group 14: is operator
     [<DataRow("IS01", "cl IsCl", 3, "Renamed", 2, 2)>]
     [<DataRow("IS01a", "is(x,IsCl)", 5, "Renamed", 2, 2)>]
