@@ -241,7 +241,7 @@ let rec collectPositions (acc: List<Positions>) (ast: Ast) =
     | SymbolDecl(p, _) -> add p
     | PrefixDecl(p, _) -> add p
     | PostfixDecl(p, _) -> add p
-    | InfixDeclWithPrecedence(p, (_, a)) ->
+    | InfixDeclWithPrecedence((p, _), a) ->
         add p
         collectPositions acc a
     | Precedence(p, _) -> add p

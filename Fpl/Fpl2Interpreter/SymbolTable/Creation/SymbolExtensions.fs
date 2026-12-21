@@ -62,7 +62,7 @@ let evalExtendSymbols ast =
         let fv = heap.Eval.PeekEvalStack()
         //registerSymbolDeclarationNode fv symbol pos1 pos2
         fv.ExpressionType <- FixType.Postfix(symbol, (pos1, pos2))
-    | Ast.InfixDeclWithPrecedence((pos1, pos2), (symbol, precedenceAsts)) -> 
+    | Ast.InfixDeclWithPrecedence(((pos1, pos2), symbol), precedenceAsts) -> 
         let fv = heap.Eval.PeekEvalStack()
         //registerSymbolDeclarationNode fv symbol pos1 pos2
         evalRef.Value precedenceAsts

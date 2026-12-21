@@ -485,7 +485,7 @@ let keywordSymbol = pstring LiteralSymbol .>> IW
 /// </summary>
 let objectSymbolString =
     pchar '"' 
-    >>. (objectMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidObjectSymbols LiteralObjL)))
+    >>. positions (objectMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidObjectSymbols LiteralObjL)))
     .>> pchar '"'
 
 /// <summary>
@@ -494,7 +494,7 @@ let objectSymbolString =
 /// </summary>
 let infixString =
     pchar '"' 
-    >>. (infixMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidInfixSymbols LiteralInfix)))
+    >>. positions (infixMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidInfixSymbols LiteralInfix)))
     .>> pchar '"'
 
 
@@ -509,7 +509,7 @@ let keywordInfix = pstring LiteralInfix >>. IW
 /// </summary>
 let postfixString =
     pchar '"' 
-    >>. (postfixMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidPostfixSymbols LiteralPostfix)))
+    >>. positions (postfixMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidPostfixSymbols LiteralPostfix)))
     .>> pchar '"'
 
 /// <summary>
@@ -523,7 +523,7 @@ let keywordPostfix = pstring LiteralPostfix >>. IW
 /// </summary>
 let prefixString =
     pchar '"' 
-    >>. (prefixMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidPrefixSymbols LiteralPrefix)))
+    >>. positions (prefixMathSymbols <|> (lookAhead (noneOf "\"\r\n") >>= fun c -> failFatally (errFalseSymbol c LiteralValidPrefixSymbols LiteralPrefix)))
     .>> pchar '"'
 
 /// <summary>
@@ -534,7 +534,7 @@ let keywordPrefix = pstring LiteralPrefix >>. IW
 /// <summary>
 /// Parser for user-defined object symbol declarations producing <c>Ast.SymbolDecl</c>.
 /// </summary>
-let userDefinedObjSym = positions (keywordSymbol >>. objectSymbolString) .>> IW |>> Ast.SymbolDecl <!> "Symbol"
+let userDefinedObjSym = (keywordSymbol >>. objectSymbolString) .>> IW |>> Ast.SymbolDecl <!> "SymbolDecl"
 
 /// <summary>
 /// Parser for integer precedence values producing <c>Ast.Precedence</c>.
@@ -544,17 +544,17 @@ let precedence = positions (pint32) .>> IW |>> Ast.Precedence <!> "Precedence"
 /// <summary>
 /// Parser for user-defined infix declarations producing <c>Ast.InfixDeclWithPrecedence</c>.
 /// </summary>
-let userDefinedInfix = positions (keywordInfix >>. (infixString .>>. (IW >>. precedence))) .>> IW |>> Ast.InfixDeclWithPrecedence <!> "Infix"
+let userDefinedInfix = (keywordInfix >>. (infixString .>>. (IW >>. precedence))) .>> IW |>> Ast.InfixDeclWithPrecedence <!> "InfixDeclWithPrecedence"
 
 /// <summary>
 /// Parser for user-defined postfix declarations producing <c>Ast.PostfixDecl</c>.
 /// </summary>
-let userDefinedPostfix = positions (keywordPostfix >>. postfixString) .>> IW |>> Ast.PostfixDecl <!> "Postfix"
+let userDefinedPostfix = (keywordPostfix >>. postfixString) .>> IW |>> Ast.PostfixDecl <!> "PostfixDecl"
 
 /// <summary>
 /// Parser for user-defined prefix declarations producing <c>Ast.PrefixDecl</c>.
 /// </summary>
-let userDefinedPrefix = positions (keywordPrefix >>. prefixString) .>> IW |>> Ast.PrefixDecl <!> "Prefix"
+let userDefinedPrefix = (keywordPrefix >>. prefixString) .>> IW |>> Ast.PrefixDecl <!> "PrefixDecl"
 
 /// <summary>
 /// Parser that recognizes the fixity keyword (prefix, infix or postfix) that starts a fixity declaration.
@@ -1534,12 +1534,6 @@ let classDefinitionBlock = positions (opt (leftBrace  >>. ((keywordIntrinsic <|>
 let classSignature = positions (keywordClass >>. SW >>. pascalCaseId) .>> IW |>> Ast.ClassSignature <!> "ClassSignature"
 
 /// <summary>
-/// Parser for the symbol declaration of a class (<c>symbol "..."</c>) without consuming trailing whitespace,
-/// producing <c>Ast.SymbolDecl</c>.
-/// </summary>
-let classSymbolDecl = positions (keywordSymbol >>. objectSymbolString) |>> Ast.SymbolDecl <!> "Symbol"
-
-/// <summary>
 /// Parser for the extended signature of class definition involving optional inheritance list and optional user-defined symbol for the defined class.
 /// The recorded positions span exactly from the 'cl' keyword to the end of the last consumed token
 /// (the class name, the inheritance list, or the symbol string). Trailing whitespace is consumed outside the span.
@@ -1549,7 +1543,7 @@ let classSignatureExtended =
     positions (
         keywordClass >>. SW >>. pascalCaseId
         .>>. opt (attempt (IW >>. colon >>. inheritedTypeList))
-        .>>. opt (attempt (IW >>. classSymbolDecl)))
+        .>>. opt (attempt (IW >>. userDefinedObjSym)))
     .>> IW
     |>> (fun (span, ((id, inheritance), symbol)) -> ((Ast.ClassSignature(span, id), inheritance), symbol))
 

@@ -119,7 +119,7 @@ type Ast =
     | SymbolDecl of Positions * string
     | PrefixDecl of Positions * string
     | PostfixDecl of Positions * string
-    | InfixDeclWithPrecedence of Positions * (string * Ast) // infix symbol with precedence
+    | InfixDeclWithPrecedence of (Positions * string) * Ast // infix symbol with precedence
     | Precedence of Positions * int
     | DefinitionExtension of Positions * ((Ast * Ast) * Ast)
     | ExtensionSignature of Positions * (Ast * Ast)
