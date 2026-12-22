@@ -172,7 +172,7 @@ let private matchesGrammar (pattern: string) (name: string) : bool =
 
 /// <summary>
 /// Checks for the rename service if <paramref name="symbol"/> matches <paramref name="validChars"/> depending on <paramref name="singleChar"/> flag, matching the grammar so that only syntactically correct symbolic renames are possible.
-/// </summary>
+/// </param>
 /// <param name="validChars">The set of characters the fixity kind allows (e.g. <c>LiteralValidInfixSymbols</c>).</param>
 /// <param name="symbol">Proposed new symbol.</param>
 /// <returns>
@@ -407,6 +407,7 @@ let private toPosition (text: string) (index: int) : Position =
 /// <summary>
 /// Converts a parser-captured <c>Positions</c> pair into an LSP <c>Range</c>.
 /// </summary>
+
 /// <param name="startPos">1-based start position captured by the parser.</param>
 /// <param name="endPos">1-based end position captured by the parser.</param>
 /// <returns>The equivalent 0-based LSP range.</returns>
@@ -417,7 +418,7 @@ let private rangeOfPositions (startPos: FParsec.Position, endPos: FParsec.Positi
 
 /// <summary>
 /// Returns the range of a node that is itself a symbolic-notation occurrence (a usage of an
-/// infix/prefix/postfix/plain symbol), using the exact position the parser captured for it.
+/// infix/prefix/postfix/plain symbol), using the node's own parser-captured span.
 /// </summary>
 /// <param name="node">Candidate occurrence node.</param>
 /// <returns>
@@ -429,13 +430,17 @@ let private rangeOfPositions (startPos: FParsec.Position, endPos: FParsec.Positi
 /// Symbol tokens such as <c>-</c> in <c>-x</c> or <c>'</c> in <c>x'</c> are written directly adjacent
 /// to their operand, with no separating whitespace or punctuation. The generic word-boundary search
 /// used by <c>identifierRange</c> for ordinary identifiers therefore cannot locate them reliably.
-/// Symbol-usage nodes do not need that search at all: their own <c>ExpressionType</c> already carries
-/// the exact source span the parser captured for the symbol text.
+/// Symbol-usage nodes do not need that search at all: <c>StartPos</c>/<c>EndPos</c> are set directly
+/// from the parser's own position for the symbol token by <c>evalLeafTokens</c>, and are therefore
+/// exact and unique per occurrence. <c>ExpressionType.SymbolPositions</c> is deliberately not used here:
+/// for infix usages, <c>checkSIG01Diagnostics</c> copies the declaration's whole <c>ExpressionType</c>
+/// (including its <c>Positions</c>) onto every resolved usage node, so all usages of the same infix
+/// symbol would otherwise collapse onto the declaration's single span.
 /// </remarks>
 let private symbolOccurrenceRange (node: FplGenericNode) : Range option =
     match node.ExpressionType.SymbolPositions with
-    | Some positions when node.FplId = node.ExpressionType.GetUserDefinedLiteral node.FplId ->
-        Some(rangeOfPositions positions)
+    | Some _ when node.FplId = node.ExpressionType.GetUserDefinedLiteral node.FplId ->
+        Some(rangeOfPositions (node.StartPos, node.EndPos))
     | _ -> None
 
 /// <summary>
