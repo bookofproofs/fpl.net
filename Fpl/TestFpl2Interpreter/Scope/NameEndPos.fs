@@ -869,7 +869,7 @@ type NameEndPos() =
             Assert.AreEqual<int64>((int64)26, hasSignature.SignEndPos.Column)
         | "base5" -> 
             let hasSignature = base1 :?> FplClass
-            Assert.AreEqual<int64>((int64)20, hasSignature.SignEndPos.Column)
+            Assert.AreEqual<int64>((int64)21, hasSignature.SignEndPos.Column)
         | "base5a" -> 
             let hasSignature = base1 :?> FplClass
             Assert.AreEqual<int64>((int64)9, hasSignature.SignEndPos.Column)

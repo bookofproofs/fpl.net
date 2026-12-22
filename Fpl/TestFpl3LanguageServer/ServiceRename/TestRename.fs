@@ -122,7 +122,7 @@ type TestRename() =
     [<DataRow("PR01a", "Le, Pr |-", 4, "Renamed", 2, 2)>]
 
     // infix operation
-    [<DataRow("I01x", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "⇒", 1, 2)>]
+    [<DataRow("I01x", """def pred Inf(a, b: obj) infix "=>" 1""", 10, "Renamed", 3, 2)>]
     [<DataRow("I01", """def pred Inf(a, b: obj) infix "=>" 1""", 31, "⇒", 3, 2)>]
     [<DataRow("I01a", "x => y", 2, "⇒", 3, 2)>]
     [<DataRow("I01b", "y => z", 3, "⇒", 3, 2)>]
@@ -130,19 +130,19 @@ type TestRename() =
     [<DataRow("I01d", "Inf(x,Inf(y,z))", 6, "Renamed", 3, 2)>]
 
     // postfix operation
-    [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 9, "!", 2, 2)>]
+    [<DataRow("Pos01x", """def func Post(a: obj) -> obj postfix "'""", 9, "Renamed", 2, 2)>]
     [<DataRow("Pos01", """def func Post(a: obj) -> obj postfix "'""", 38, "!", 2, 2)>]
     [<DataRow("Pos01a", "x'", 1, "!", 2, 2)>]
     [<DataRow("Pos01b", "Post(x)", 0, "Renamed", 2, 2)>]
 
     // prefix operation
-    [<DataRow("Pre01x", """def func Pref(a: obj) -> obj prefix "-""", 9, "~", 2, 2)>]
+    [<DataRow("Pre01x", """def func Pref(a: obj) -> obj prefix "-""", 9, "Renamed", 2, 2)>]
     [<DataRow("Pre01", """def func Pref(a: obj) -> obj prefix "-""", 37, "~", 2, 2)>]
     [<DataRow("Pre01a", "-x", 0, "~", 2, 2)>]
     [<DataRow("Pre01b", "Pref(x)", 0, "Renamed", 2, 2)>]
 
     // symbol operation
-    [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 7, "∠", 3, 2)>]
+    [<DataRow("Sym01x", """def cl Cl2 symbol "∅""", 7, "Renamed", 3, 2)>]
     [<DataRow("Sym01", """def cl Cl2 symbol "∅""", 19, "∠", 3, 2)>]
     [<DataRow("Sym01a", "∅ = ∅", 0, "∠", 3, 2)>]
     [<DataRow("Sym01b", "∅ = ∅", 4, "∠", 3, 2)>]
@@ -617,6 +617,22 @@ type TestRename() =
     [<DataRow("24_2e", "y => z", 3, "Ren$1", 2, false, "must use characters from alphabet")>]
     [<DataRow("24_2f", "y => z", 3, "xor", 2, false, "must use characters from alphabet")>]
     [<DataRow("24_2g", "y => z", 3, "=>", 2, true, "")>] // same
+    [<DataRow("24_3",  "Inf(x,Inf(y,z))", 0, "Renamed", 2, true, "")>]
+    [<DataRow("24_3a", "Inf(x,Inf(y,z))", 0, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_3b", "Inf(x,Inf(y,z))", 0, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_3c", "Inf(x,Inf(y,z))", 0, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_3d", "Inf(x,Inf(y,z))", 0, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("24_3e", "Inf(x,Inf(y,z))", 0, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_3f", "Inf(x,Inf(y,z))", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("24_3g", "Inf(x,Inf(y,z))", 0, "Inf", 2, true, "")>] // same
+    [<DataRow("24_4",  "Inf(x,Inf(y,z))", 6, "Renamed", 2, true, "")>]
+    [<DataRow("24_4a", "Inf(x,Inf(y,z))", 6, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_4b", "Inf(x,Inf(y,z))", 6, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_4c", "Inf(x,Inf(y,z))", 6, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_4d", "Inf(x,Inf(y,z))", 6, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("24_4e", "Inf(x,Inf(y,z))", 6, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("24_4f", "Inf(x,Inf(y,z))", 6, "xor", 2, false, "is a keyword")>]
+    [<DataRow("24_4g", "Inf(x,Inf(y,z))", 6, "Inf", 2, true, "")>] // same
     [<DataRow("25x",  """def func Post(a: obj) -> obj postfix "'""", 9, "Renamed", 2, true, "")>]
     [<DataRow("25xa", """def func Post(a: obj) -> obj postfix "'""", 9, "i", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("25xb", """def func Post(a: obj) -> obj postfix "'""", 9, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -641,6 +657,14 @@ type TestRename() =
     [<DataRow("25_1e", "x'", 1, "Ren$1", 2, false, "must use exactly one character from the alphabet")>]
     [<DataRow("25_1f", "x'", 1, "xor", 2, false, "must use exactly one character from the alphabet")>]
     [<DataRow("25_1g", "x'", 1, "'", 2, true, "")>] // same
+    [<DataRow("25_2",  "Post(x)", 0, "Renamed", 2, true, "")>]
+    [<DataRow("25_2a", "Post(x)", 0, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("25_2b", "Post(x)", 0, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("25_2c", "Post(x)", 0, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("25_2d", "Post(x)", 0, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("25_2e", "Post(x)", 0, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("25_2f", "Post(x)", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("25_2g", "Post(x)", 0, "Post", 2, true, "")>] // same
     [<DataRow("26x",  """def func Pref(a: obj) -> obj prefix "-""", 9, "Renamed", 2, true, "")>]
     [<DataRow("26xa", """def func Pref(a: obj) -> obj prefix "-""", 9, "i", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("26xb", """def func Pref(a: obj) -> obj prefix "-""", 9, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
@@ -665,18 +689,25 @@ type TestRename() =
     [<DataRow("26_1e", "-x", 0, "Ren$1", 2, false, "must use exactly one character from the alphabet")>]
     [<DataRow("26_1f", "-x", 0, "xor", 2, false, "must use exactly one character from the alphabet")>]
     [<DataRow("26_1g", "-x", 0, "-", 2, true, "")>] // same
-    [<DataRow("27x",  """def cl Cl2 symbol "∅""", 7, "Renamed", 2, true, "")>]
+    [<DataRow("26_2",  "Pref(x)", 0, "Renamed", 2, true, "")>]
+    [<DataRow("26_2a", "Pref(x)", 0, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("26_2b", "Pref(x)", 0, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("26_2c", "Pref(x)", 0, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("26_2d", "Pref(x)", 0, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("26_2e", "Pref(x)", 0, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("26_2f", "Pref(x)", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("26_2g", "Pref(x)", 0, "Pref", 2, true, "")>] // same    [<DataRow("27x",  """def cl Cl2 symbol "∅""", 7, "Renamed", 2, true, "")>]
     [<DataRow("27xa", """def cl Cl2 symbol "∅""", 7, "i", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("27xb", """def cl Cl2 symbol "∅""", 7, "", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("27xc", """def cl Cl2 symbol "∅""", 7, "6", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
-    [<DataRow("27xd", """def cl Cl2 symbol "∅""", 7, "A1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27xd", """def cl Cl2 symbol "∅""", 7, "A1", 2, false, "name already exists for axiom")>]
     [<DataRow("27xe", """def cl Cl2 symbol "∅""", 7, "Ren$1", 2, false, "must match pattern `[A-Z][a-zA-Z0-9_]*`")>]
     [<DataRow("27xf", """def cl Cl2 symbol "∅""", 7, "xor", 2, false, "is a keyword")>]
     [<DataRow("27xg", """def cl Cl2 symbol "∅""", 7, "Cl2", 2, true, "")>] // same
     [<DataRow("27",  """def cl Cl2 symbol "∅""", 19, "∠", 2, true, "")>]
     [<DataRow("27a", """def cl Cl2 symbol "∅""", 19, "i", 2, false, "must use characters from alphabet")>]
     [<DataRow("27b", """def cl Cl2 symbol "∅""", 19, "", 2, false, "must use characters from alphabet")>]
-    [<DataRow("27c", """def cl Cl2 symbol "∅""", 19, "6", 2, false, "must use characters from alphabet")>]
+    [<DataRow("27c", """def cl Cl2 symbol "∅""", 19, "6", 2, true, "")>]
     [<DataRow("27d", """def cl Cl2 symbol "∅""", 19, "A1", 2, false, "must use characters from alphabet")>]
     [<DataRow("27e", """def cl Cl2 symbol "∅""", 19, "Ren$1", 2, false, "must use characters from alphabet")>]
     [<DataRow("27f", """def cl Cl2 symbol "∅""", 19, "xor", 2, false, "must use characters from alphabet")>]
@@ -684,7 +715,7 @@ type TestRename() =
     [<DataRow("27_1",  "∅ = ∅", 0, "∠", 2, true, "")>]
     [<DataRow("27_1a", "∅ = ∅", 0, "i", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_1b", "∅ = ∅", 0, "", 2, false, "must use characters from alphabet")>]
-    [<DataRow("27_1c", "∅ = ∅", 0, "6", 2, false, "must use characters from alphabet")>]
+    [<DataRow("27_1c", "∅ = ∅", 0, "6", 2, true, "")>]
     [<DataRow("27_1d", "∅ = ∅", 0, "A1", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_1e", "∅ = ∅", 0, "Ren$1", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_1f", "∅ = ∅", 0, "xor", 2, false, "must use characters from alphabet")>]
@@ -692,11 +723,27 @@ type TestRename() =
     [<DataRow("27_2",  "∅ = ∅", 4, "∠", 2, true, "")>]
     [<DataRow("27_2a", "∅ = ∅", 4, "i", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_2b", "∅ = ∅", 4, "", 2, false, "must use characters from alphabet")>]
-    [<DataRow("27_2c", "∅ = ∅", 4, "6", 2, false, "must use characters from alphabet")>]
+    [<DataRow("27_2c", "∅ = ∅", 4, "6", 2, true, "")>]
     [<DataRow("27_2d", "∅ = ∅", 4, "A1", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_2e", "∅ = ∅", 4, "Ren$1", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_2f", "∅ = ∅", 4, "xor", 2, false, "must use characters from alphabet")>]
     [<DataRow("27_2g", "∅ = ∅", 4, "∅", 2, true, "")>] // same
+    [<DataRow("27_3",  "Cl2 = Cl2", 0, "Renamed", 2, true, "")>]
+    [<DataRow("27_3a", "Cl2 = Cl2", 0, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_3b", "Cl2 = Cl2", 0, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_3c", "Cl2 = Cl2", 0, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_3d", "Cl2 = Cl2", 0, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("27_3e", "Cl2 = Cl2", 0, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_3f", "Cl2 = Cl2", 0, "xor", 2, false, "is a keyword")>]
+    [<DataRow("27_3g", "Cl2 = Cl2", 0, "Cl2", 2, true, "")>] // same
+    [<DataRow("27_4",  "Cl2 = Cl2", 7, "Renamed", 2, true, "")>]
+    [<DataRow("27_4a", "Cl2 = Cl2", 7, "i", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_4b", "Cl2 = Cl2", 7, "", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_4c", "Cl2 = Cl2", 7, "6", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_4d", "Cl2 = Cl2", 7, "A1", 2, false, "already exists for axiom")>]
+    [<DataRow("27_4e", "Cl2 = Cl2", 7, "Ren$1", 2, false, "match pattern `[A-Z][a-zA-Z0-9_]*`")>]
+    [<DataRow("27_4f", "Cl2 = Cl2", 7, "xor", 2, false, "is a keyword")>]
+    [<DataRow("27_4g", "Cl2 = Cl2", 7, "Cl2", 2, true, "")>] // same
 
     [<TestMethod>]
     member _.TestValidateRename(no: string, cursorAnchor: string, cursorOffset: int, newName: string, where: int, isValid:bool, sError:string) =
