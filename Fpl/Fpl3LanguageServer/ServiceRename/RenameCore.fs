@@ -405,6 +405,40 @@ let private toPosition (text: string) (index: int) : Position =
     Position(Line = line, Character = index - (lastNewline + 1))
 
 /// <summary>
+/// Converts a parser-captured <c>Positions</c> pair into an LSP <c>Range</c>.
+/// </summary>
+/// <param name="startPos">1-based start position captured by the parser.</param>
+/// <param name="endPos">1-based end position captured by the parser.</param>
+/// <returns>The equivalent 0-based LSP range.</returns>
+let private rangeOfPositions (startPos: FParsec.Position, endPos: FParsec.Position) : Range =
+    Range(
+        Start = Position(Line = int startPos.Line - 1, Character = int startPos.Column - 1),
+        End = Position(Line = int endPos.Line - 1, Character = int endPos.Column - 1))
+
+/// <summary>
+/// Returns the range of a node that is itself a symbolic-notation occurrence (a usage of an
+/// infix/prefix/postfix/plain symbol), using the exact position the parser captured for it.
+/// </summary>
+/// <param name="node">Candidate occurrence node.</param>
+/// <returns>
+/// <c>Some</c> range if <paramref name="node"/>'s own <c>FplId</c> is the symbol carried by its
+/// <c>ExpressionType</c>; otherwise <c>None</c> (for example, a declaration node, whose <c>FplId</c>
+/// is its PascalCase identifier rather than its symbol).
+/// </returns>
+/// <remarks>
+/// Symbol tokens such as <c>-</c> in <c>-x</c> or <c>'</c> in <c>x'</c> are written directly adjacent
+/// to their operand, with no separating whitespace or punctuation. The generic word-boundary search
+/// used by <c>identifierRange</c> for ordinary identifiers therefore cannot locate them reliably.
+/// Symbol-usage nodes do not need that search at all: their own <c>ExpressionType</c> already carries
+/// the exact source span the parser captured for the symbol text.
+/// </remarks>
+let private symbolOccurrenceRange (node: FplGenericNode) : Range option =
+    match node.ExpressionType.SymbolPositions with
+    | Some positions when node.FplId = node.ExpressionType.GetUserDefinedLiteral node.FplId ->
+        Some(rangeOfPositions positions)
+    | _ -> None
+
+/// <summary>
 /// Returns the exact LSP range of the node's identifier in the source text.
 /// </summary>
 /// <param name="node">Symbol-table node whose <c>FplId</c> is located.</param>
@@ -414,19 +448,25 @@ let private toPosition (text: string) (index: int) : Position =
 /// <c>StartPos.Index</c> and <c>EndPos.Index</c> are 0-based character offsets into the file text. The identifier is
 /// searched as a whole word inside this span. Some nodes start before the identifier, for example <c>base.</c> or
 /// <c>.</c> in dotted usages, and the search skips that prefix.
+/// A symbolic-notation usage (see <c>symbolOccurrenceRange</c>) is resolved directly from its own parser-captured
+/// position instead, because its text is not bounded by word-boundary characters the way an identifier is.
 /// </remarks>
 let private identifierRange (node: FplGenericNode) (text: string) : Range option =
-    let name = node.FplId
-    let spanStart = int node.StartPos.Index
-    let spanEnd = min text.Length (int node.EndPos.Index)
-    if name = "" || spanStart < 0 || spanStart >= spanEnd then
-        None
-    else
-        match findWholeWord (text.Substring(spanStart, spanEnd - spanStart)) name with
-        | None -> None
-        | Some offset ->
-            let startIndex = spanStart + offset
-            Some(Range(Start = toPosition text startIndex, End = toPosition text (startIndex + name.Length)))
+    match symbolOccurrenceRange node with
+    | Some range -> Some range
+    | None ->
+        let name = node.FplId
+        let spanStart = int node.StartPos.Index
+        let spanEnd = min text.Length (int node.EndPos.Index)
+        if name = "" || spanStart < 0 || spanStart >= spanEnd then
+            None
+        else
+            match findWholeWord (text.Substring(spanStart, spanEnd - spanStart)) name with
+            | None -> None
+            | Some offset ->
+                let startIndex = spanStart + offset
+                Some(Range(Start = toPosition text startIndex, End = toPosition text (startIndex + name.Length)))
+
 
 /// <summary>
 /// Returns the exact LSP range of a declaration's declared symbol token in the source text, using the
@@ -437,12 +477,9 @@ let private identifierRange (node: FplGenericNode) (text: string) : Range option
 /// <returns>The range of the declared symbol, or <c>None</c> if the declaration has no symbolic notation.</returns>
 let private declaredSymbolRange (declaration: FplGenericNode) (text: string) : Range option =
     declaration.ExpressionType.SymbolPositions
-    |> Option.map (fun (startPos, endPos) ->
-        Range(
-            Start = Position(Line = int startPos.Line - 1, Character = int startPos.Column - 1),
-            End = Position(Line = int endPos.Line - 1, Character = int endPos.Column - 1)))
+    |> Option.map rangeOfPositions
 
-/// <summary>
+    /// <summary>
 /// Returns the range of an occurrence of a rename target: the symbol token for <c>Symbol</c> occurrences of
 /// the declaration itself, the node's own <c>FplId</c> for every other node.
 /// </summary>
