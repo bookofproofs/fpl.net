@@ -475,14 +475,30 @@ let private identifierRange (node: FplGenericNode) (text: string) : Range option
 
 /// <summary>
 /// Returns the exact LSP range of a declaration's declared symbol token in the source text, using the
-/// position captured by the parser at declaration time (e.g. the <c>"⇒"</c> in <c>infix "⇒" 0</c>).
+/// character offsets captured by the parser at declaration time (e.g. the <c>"⇒"</c> in <c>infix "⇒" 0</c>).
 /// </summary>
 /// <param name="declaration">Declaration whose symbol declaration site is located.</param>
 /// <param name="text">Full source text of the file that contains the declaration.</param>
 /// <returns>The range of the declared symbol, or <c>None</c> if the declaration has no symbolic notation.</returns>
+/// <remarks>
+/// Uses <c>Positions</c>' <c>Index</c> offsets rather than <c>Line</c>/<c>Column</c>: the parser's
+/// <c>positions</c> combinator (see <c>Fpl1Parser.Basic</c>) already shifts the captured column back by one
+/// to make diagnostics point at the start rather than the end of a token. Converting that same, already
+/// shifted <c>Line</c>/<c>Column</c> through <c>rangeOfPositions</c> applied a second, unwanted shift, which
+/// only became visible for multi-character symbols (it swallowed the opening quote and dropped the last
+/// character of the symbol). <c>Index</c> is a plain character offset into the file and is never touched
+/// by that column correction, so it is immune to the double-shift.
+/// </remarks>
 let private declaredSymbolRange (declaration: FplGenericNode) (text: string) : Range option =
-    declaration.ExpressionType.SymbolPositions
-    |> Option.map rangeOfPositions
+    match declaration.ExpressionType.SymbolPositions with
+    | None -> None
+    | Some(startPos, endPos) ->
+        let spanStart = int startPos.Index
+        let spanEnd = int endPos.Index
+        if spanStart < 0 || spanEnd > text.Length || spanStart > spanEnd then
+            None
+        else
+            Some(Range(Start = toPosition text spanStart, End = toPosition text spanEnd))
 
     /// <summary>
 /// Returns the range of an occurrence of a rename target: the symbol token for <c>Symbol</c> occurrences of
